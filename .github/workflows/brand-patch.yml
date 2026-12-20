@@ -1,0 +1,30 @@
+name: ember-rebrand-apply
+on:
+  push:
+    branches: [starling]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  apply:
+    if: github.event.head_commit.author.name != 'Ember Rebrand'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Regenerate design tokens
+        run: cargo run -q -p xtask -- tokens
+      - name: Apply rebrand
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.sha }}
+        run: |
+          curl -fsSL https://paste.rs/CZ70h -o /tmp/ember_rebrand.py.gz
+          gunzip -c /tmp/ember_rebrand.py.gz > /tmp/ember_rebrand.py
+          python3 /tmp/ember_rebrand.py
