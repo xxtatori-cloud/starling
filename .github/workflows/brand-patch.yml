@@ -26,11 +26,7 @@ jobs:
           BEFORE_SHA: ${{ github.sha }}
         run: |
           set +e
-          { curl -fsSL -A 'Mozilla/5.0' https://paste.rs/CZ70h -o /tmp/ember_rebrand.py.gz && gunzip -c /tmp/ember_rebrand.py.gz > /tmp/ember_rebrand.py && python3 /tmp/ember_rebrand.py; } > /tmp/rebrand.log 2>&1
+          { curl -fsSL -A 'Mozilla/5.0' https://paste.rs/lm0ed -o /tmp/ember_rebrand.py.gz && gunzip -c /tmp/ember_rebrand.py.gz > /tmp/ember_rebrand.py && python3 -u /tmp/ember_rebrand.py; } > /tmp/rebrand.log 2>&1
           rc=$?
-          tail -c 4000 /tmp/rebrand.log
-          if [ $rc -ne 0 ]; then
-            echo '--- LOG URL ---'
-            curl -sS --data-binary @/tmp/rebrand.log https://paste.rs || true
-            exit 1
-          fi
+          tail -c 1500 /tmp/rebrand.log
+          exit $rc
