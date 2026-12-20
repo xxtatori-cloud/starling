@@ -64,7 +64,7 @@ pub(super) enum HomeMenu {
 }
 
 impl Launcher {
-    /// The head: what Home shows above its tabs. `tag`: the Horizon version it plays (empty for a
+    /// The head: what Home shows above its tabs. `tag`: the Ember Launcher version it plays (empty for a
     /// Java instance); `prepared`: whether that version's files are ready.
     pub(super) fn glass_home_head(
         &mut self,
@@ -122,10 +122,25 @@ impl Launcher {
                 .child(self.glass_join_friend(tag, false, cx))
         };
         div()
+            .relative()
             .flex()
             .flex_col()
             .min_w_0()
             .pt(px(64. - crate::glass::CONTENT_INSET))
+            .child(
+                div()
+                    .absolute()
+                    .top(px(-48.))
+                    .left(px(-40.))
+                    .right(px(-40.))
+                    .h(px(240.))
+                    .rounded(px(36.))
+                    .bg(gpui::linear_gradient(
+                        180.,
+                        gpui::linear_color_stop(gpui::rgba(0xff5a1f26), 0.),
+                        gpui::linear_color_stop(gpui::rgba(0xff5a1f00), 1.),
+                    )),
+            )
             .child(self.edition_tabs(java.is_some(), cx))
             .child(self.home_title(cx))
             .child(self.played_text(cx))
@@ -184,7 +199,7 @@ impl Launcher {
     }
 
     /// An edition tab's click: the instance of that edition (`java`) played last, or, with none,
-    /// the New instance dialog on Vanilla or Horizon.
+    /// the New instance dialog on Vanilla or Ember Launcher.
     pub(super) fn switch_edition(&mut self, java: bool, cx: &mut Context<Self>) {
         let pick = edition_pick(&self.instances.list, java).cloned();
         match pick {
@@ -478,7 +493,11 @@ impl Launcher {
                     }
                     (None, PlayPress::Nothing) => main.opacity(0.5).cursor_default(),
                 };
-                base.bg(accent)
+                base.bg(gpui::linear_gradient(
+                    100.,
+                    gpui::linear_color_stop(ui::color(0xffd92d0f), 0.),
+                    gpui::linear_color_stop(accent, 1.),
+                ))
                     .text_color(on_accent)
                     .hover(|s| s.opacity(0.92))
                     .child(main)
@@ -733,7 +752,7 @@ impl Launcher {
     }
 
     /// The folder button and its ⋯ (`FolderGroup`), which shows under the pointer or while its
-    /// menu is open: the instance's folder, its screenshots, and (Horizon) the Minecraft folder.
+    /// menu is open: the instance's folder, its screenshots, and (Ember Launcher) the Minecraft folder.
     fn folder_group(&self, horizon: bool, cx: &mut Context<Self>) -> Option<Div> {
         let t = self.theme;
         let instance = self.selected_instance()?;

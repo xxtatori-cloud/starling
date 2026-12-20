@@ -26,7 +26,7 @@ import java.io.OutputStream;
 
 /**
  * What runs before the game (StarlingActivity) when it is handed something, in a process and a
- * task of its own: a file opened with Starling or shared to it (a resource pack, a world, a mod,
+ * task of its own: a file opened with Ember Launcher or shared to it (a resource pack, a world, a mod,
  * the prepared resources) is copied into the game's import inbox, which the game installs from
  * (crates/horizon-client/src/import.rs); and a restart the game asked for starts it again once
  * its old process has ended.
@@ -67,7 +67,7 @@ public final class LauncherActivity extends Activity {
         } else if (file != null) {
             final AlertDialog copying =
                     new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setMessage("Handing the file to Starling...")
+                            .setMessage("Handing the file to Ember Launcher...")
                             .setCancelable(false)
                             .show();
             receive(this, file, new Runnable() {
@@ -113,7 +113,7 @@ public final class LauncherActivity extends Activity {
         }
         // The game says why it starts again (the world's mods, the launcher...); else, generic.
         setContentView(new RestartView(this,
-                message != null && !message.isEmpty() ? message : "Starting Starling again…",
+                message != null && !message.isEmpty() ? message : "Starting Ember Launcher again…",
                 restartLook(this)));
         View decor = getWindow().getDecorView();
         if (Build.VERSION.SDK_INT >= 30) {
@@ -136,7 +136,7 @@ public final class LauncherActivity extends Activity {
     /**
      * The launcher's colours as the game kept them before asking for the restart (android.rs
      * `keep_restart_look`): background, plate, plate border, accent, text, muted text and bar
-     * track. Horizon Android's default dark theme when there are none.
+     * track. Ember Launcher's default dark theme when there are none.
      */
     private static int[] restartLook(Context context) {
         int[] look = {0xFF13111C, 0xFF1E1A2B, 0xFF5A5468, 0xFF8B78F0, 0xFFF5F2FC, 0xFFA39BBF,
@@ -160,7 +160,7 @@ public final class LauncherActivity extends Activity {
     }
 
     /**
-     * The restart screen: Horizon Android's launcher intro as it ends (android_control_theme.rs
+     * The restart screen: Ember Launcher's launcher intro as it ends (android_control_theme.rs
      * `draw_horizon_intro`, its first frame in the new process), the bar moving until the game
      * is back, and the game's line under it.
      */
@@ -247,7 +247,7 @@ public final class LauncherActivity extends Activity {
                     (cy - size * 0.065f) * u, paint);
 
             float titleY = cy + size * 0.68f;
-            text("STARLING", cx * u, titleY * u, 24f * u,
+            text("EMBER", cx * u, titleY * u, 24f * u,
                     Typeface.create("sans-serif-medium", Typeface.BOLD), textColor);
             float subY = titleY + 32f;
             text("RUST EDITION  •  ANDROID LAUNCHER", cx * u, subY * u, 11.5f * u,
@@ -266,7 +266,7 @@ public final class LauncherActivity extends Activity {
         }
     }
 
-    /** The file an "Open with" or a share hands to Horizon, if any. */
+    /** The file an "Open with" or a share hands to Ember Launcher, if any. */
     @SuppressWarnings("deprecation")
     private static Uri handedFile(Intent intent) {
         if (intent == null) {

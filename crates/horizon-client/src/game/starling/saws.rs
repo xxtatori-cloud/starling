@@ -1,4 +1,4 @@
-//! Create's mechanical saw where this game simulates the world (Starling; ported from Create
+//! Create's mechanical saw where this game simulates the world (Ember Launcher; ported from Create
 //! 6.0.10, MIT, licenses/create-MIT.txt): SawBlockEntity and SawBlock. Facing up, it cuts the
 //! items put on it (from above, a belt or a hopper; one at a time) by its cutting and
 //! stonecutting recipes and moves them on the way it turns; facing sideways, it is a block
@@ -316,7 +316,7 @@ impl Game<'_> {
     /// `SawBlockEntity.onBlockBroken` after the cut: `TreeCutter.findTree` at `breaking` (cut
     /// from `broken`) by the saw at `saw`, and its blocks broken (attachments, logs, leaves),
     /// their drops thrown away from the saw (`dropItemFromCutTree`), or, felled sideways,
-    /// falling over first (Starling).
+    /// falling over first (Ember Launcher).
     pub(super) fn fell_tree(
         &mut self,
         saw: [i32; 3],

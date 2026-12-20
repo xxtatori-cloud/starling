@@ -435,7 +435,7 @@ pub(super) fn button(
     button_rounded(ui, targets, rect, label, action, accent, radius);
 }
 
-/// As [`button`], with corners of `radius` (Starling's choosers: squarer than the pills).
+/// As [`button`], with corners of `radius` (Ember Launcher's choosers: squarer than the pills).
 pub(super) fn button_rounded(
     ui: &mut Ui,
     targets: &mut Vec<([f32; 4], Action)>,
@@ -469,7 +469,7 @@ pub(super) fn button_rounded(
     } else {
         15.0
     };
-    // A label ending in " v" opens a list (Horizon Android's convention): the "v" is drawn as a
+    // A label ending in " v" opens a list (Ember Launcher's convention): the "v" is drawn as a
     // chevron at the right, not as a letter after the text.
     let dropdown = label.strip_suffix(" v");
     let label = dropdown.unwrap_or(label);
@@ -1187,7 +1187,7 @@ impl Launcher {
         self.targets.push((eq_btn_rect, Action::OpenControlEditor));
 
         let brand_w = (eq_btn_rect[0] - 66.0).max(70.0);
-        ui.text(Face::SemiBold, 16.0, 54.0, 10.0, my3_text(), "Starling");
+        ui.text(Face::SemiBold, 16.0, 54.0, 10.0, my3_text(), "Ember Launcher");
         let fitted_version = ui.fit_text(Face::Regular, 11.0, &self.app_version, brand_w);
         ui.text(
             Face::Regular,
@@ -1485,7 +1485,7 @@ impl Launcher {
                         [content_x + 12.0, btn_y + 4.0, play_w - 24.0, 26.0],
                         my3_text(),
                         if installed {
-                            "Starting Starling…"
+                            "Starting Ember Launcher…"
                         } else {
                             "Opening setup…"
                         },
@@ -1500,7 +1500,7 @@ impl Launcher {
                         } else if installed {
                             "Play Minecraft 26.3"
                         } else {
-                            "Set up Starling"
+                            "Set up Ember Launcher"
                         },
                         Action::Play,
                         true,
@@ -1763,7 +1763,7 @@ impl Launcher {
                     content_x + 64.0,
                     y + 45.0,
                     my3_accent(),
-                    "Horizon Built-in • Tap for versions, Modrinth info & screenshots",
+                    "Ember Launcher Built-in • Tap for versions, Modrinth info & screenshots",
                 );
                 if let Some(c) = ui.clip_rect(card_rect) {
                     self.targets.push((c, Action::OpenBundledProject(id)));
@@ -2039,7 +2039,7 @@ impl Launcher {
                 x + 22.0,
                 y + 21.0,
                 my3_text(),
-                "Set up Starling",
+                "Set up Ember Launcher",
             );
             ui.text(
                 Face::Regular,
@@ -2109,7 +2109,7 @@ impl Launcher {
                 x + 22.0,
                 y + 24.0,
                 my3_text(),
-                "Exit Starling?",
+                "Exit Ember Launcher?",
             );
             let bw = (width - 52.0) * 0.5;
             button(
@@ -3803,6 +3803,14 @@ impl Launcher {
                 my3_text(),
                 "Settings",
             );
+            ui.text(
+                Face::Regular,
+                10.0,
+                content_x,
+                (h - 18.0).max(110.0),
+                my3_muted(),
+                "Ember Launcher — неофициальный форк, основан на Starling: https://github.com/starling-client/starling",
+            );
 
             let cards: [(Icon, &str, &str, Action); 6] = [
                 (
@@ -4941,7 +4949,7 @@ impl Launcher {
                     ),
                     (
                         "Export Active Control Preset",
-                        "Export current layout JSON to Horizon Reports & controls folder",
+                        "Export current layout JSON to Ember Launcher Reports & controls folder",
                         SettingControl::Button("Export JSON", Action::ExportControlProfile, false),
                     ),
                     (
@@ -5523,7 +5531,7 @@ impl Launcher {
                         slug: (*id).to_owned(),
                         title: (*title).to_owned(),
                         summary: (*desc).to_owned(),
-                        author: "Horizon Built-in".into(),
+                        author: "Ember Launcher Built-in".into(),
                         downloads: 0,
                         icon: None,
                         page: String::new(),
@@ -5977,7 +5985,7 @@ impl Launcher {
             Some(Action::GameFiles) => {
                 self.catalog.status = if crate::ha_launcher::platform::open_documents(crate::ha_launcher::document_store::ROOT) {
                     "Game files opened. Worlds, mods, packs, shaders and reports are available here."
-                } else { "Open system Files > Starling." }.into();
+                } else { "Open system Files > Ember Launcher." }.into();
             }
             Some(Action::WorldFiles) => {
                 let id = crate::ha_launcher::document_store::folder_id(
@@ -5986,7 +5994,7 @@ impl Launcher {
                 );
                 self.catalog.status = if crate::ha_launcher::platform::open_documents(&id) {
                     "In Android Files, select a complete world folder, then Copy to a folder you choose."
-                } else { "Open system Files > Starling > Worlds. Copy complete world folders while the game is closed." }.into();
+                } else { "Open system Files > Ember Launcher > Worlds. Copy complete world folders while the game is closed." }.into();
             }
             Some(Action::WorkerLimit) => self.open_chooser(chooser::Kind::WorkerLimit),
             Some(Action::ChooseWorkerLimit(limit)) => {
@@ -6042,7 +6050,7 @@ impl Launcher {
                 self.catalog.status = if crate::ha_launcher::platform::open_documents(&id) {
                     "Opened in Files. Return here after copying files.".into()
                 } else {
-                    "Open the system Files app and choose Starling.".into()
+                    "Open the system Files app and choose Ember Launcher.".into()
                 };
             }
             Some(Action::Import(kind)) => {
@@ -6387,7 +6395,7 @@ impl Launcher {
                 self.catalog.status = if crate::ha_launcher::platform::open_documents("reports") {
                     "Opened Reports folder in system Files.".into()
                 } else {
-                    "Reports are saved in Starling's diagnostics.".into()
+                    "Reports are saved in Ember Launcher's diagnostics.".into()
                 };
             }
             Some(Action::ToggleOpenDirectly) => {
@@ -6395,11 +6403,11 @@ impl Launcher {
                 self.catalog.config.save(&self.home)?;
                 self.catalog.status = if self.catalog.config.open_directly {
                     format!(
-                        "Starling now opens directly in profile {}. Press Launcher in the H menu or the pause menu to come back.",
+                        "Ember Launcher now opens directly in profile {}. Press Launcher in the H menu or the pause menu to come back.",
                         self.catalog.config.profile + 1
                     )
                 } else {
-                    "Starling opens in the launcher.".into()
+                    "Ember Launcher opens in the launcher.".into()
                 };
             }
             Some(Action::ToggleLauncherAnimations) => {
@@ -6479,7 +6487,7 @@ impl Launcher {
                     && appearance == crate::ha_launcher::client::ui_theme::ThemeAppearance::Dark
                 {
                     self.catalog.config.theme.preset =
-                        crate::ha_launcher::client::ui_theme::ThemePreset::ObsidianViolet;
+                        crate::ha_launcher::client::ui_theme::ThemePreset::Ember;
                 }
                 crate::ha_launcher::client::ui_theme::set_active_theme(
                     self.catalog.config.theme.resolve(),
@@ -6601,7 +6609,7 @@ impl Launcher {
                 );
                 self.anim.trigger_theme_pulse();
                 self.catalog.config.save(&self.home)?;
-                self.catalog.status = "Theme reset to Horizon default (Obsidian Violet).".into();
+                self.catalog.status = "Theme reset to Ember Launcher default (Ember).".into();
             }
             Some(Action::SkipIntro) => {
                 self.anim.intro_done = true;

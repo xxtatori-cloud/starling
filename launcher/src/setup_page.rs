@@ -278,7 +278,7 @@ impl Setup {
             Stage::Welcome if self.mode == Mode::Install => {
                 body = body
                     .child(text(night::UI, c(n.ink_soft)).child(
-                        tr(if cfg!(horizon_fork_launcher) { "Installs Horizon Fork Launcher (arismoko) for this account. No administrator needed." } else { "Installs Horizon Launcher for this account. No administrator needed." })
+                        tr(if cfg!(horizon_fork_launcher) { "Installs Ember Launcher Fork Launcher (arismoko) for this account. No administrator needed." } else { "Installs Ember Launcher for this account. No administrator needed." })
                             .to_string(),
                     ))
                     .child(self.folder_row(cx))
@@ -307,7 +307,7 @@ impl Setup {
             Stage::Welcome => {
                 body = body
                     .child(text(night::UI, c(n.ink_soft)).child(
-                        tr(if cfg!(horizon_fork_launcher) { "Removes Horizon Fork Launcher (arismoko) from this computer. Your worlds and the game's folder stay." } else { "Removes Horizon Launcher from this computer. Your worlds and the game's folder stay." })
+                        tr(if cfg!(horizon_fork_launcher) { "Removes Ember Launcher Fork Launcher (arismoko) from this computer. Your worlds and the game's folder stay." } else { "Removes Ember Launcher from this computer. Your worlds and the game's folder stay." })
                             .to_string(),
                     ))
                     .child(self.toggle(
@@ -347,15 +347,15 @@ impl Setup {
             Stage::Done { left } => {
                 let said = match self.mode {
                     Mode::Install => tr(if cfg!(horizon_fork_launcher) {
-                        "Horizon Fork Launcher (arismoko) is installed."
+                        "Ember Launcher Fork Launcher (arismoko) is installed."
                     } else {
-                        "Horizon Launcher is installed."
+                        "Ember Launcher is installed."
                     })
                     .to_string(),
                     Mode::Uninstall => tr(if cfg!(horizon_fork_launcher) {
-                        "Horizon Fork Launcher (arismoko) was removed."
+                        "Ember Launcher Fork Launcher (arismoko) was removed."
                     } else {
-                        "Horizon Launcher was removed."
+                        "Ember Launcher was removed."
                     })
                     .to_string(),
                 };
@@ -381,9 +381,9 @@ impl Setup {
                             crate::button(
                                 "launch",
                                 tr(if cfg!(horizon_fork_launcher) {
-                                    "Launch Horizon Fork Launcher (arismoko)"
+                                    "Launch Ember Launcher Fork Launcher (arismoko)"
                                 } else {
-                                    "Launch Horizon"
+                                    "Launch Ember Launcher"
                                 }),
                                 Kind::Primary,
                                 &t,

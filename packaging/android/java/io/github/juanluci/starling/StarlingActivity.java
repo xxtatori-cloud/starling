@@ -63,7 +63,7 @@ import javax.crypto.spec.GCMParameterSpec;
 
 /**
  * The game runs in libhorizon_android (NativeActivity); this only does what the NDK cannot:
- * tells the game where its folder is (Starling in shared storage once the player allows it), hides the
+ * tells the game where its folder is (Ember Launcher in shared storage once the player allows it), hides the
  * system bars, keeps the screen on while the game is in front, tells the game how tall the
  * on-screen keyboard is (it no longer shrinks the window since edge-to-edge) and where the
  * camera cutout reaches into the window, and ends the process with the activity, since the
@@ -79,16 +79,16 @@ public class StarlingActivity extends NativeActivity {
     private static final int PICK_HORIZON = 2;
     /** Android's answer to the permissions the running build's mods need. */
     private static final int MOD_PERMISSIONS = 3;
-    /** The launcher's file picker (Horizon Android's): its answer goes to nativeDocumentResult. */
+    /** The launcher's file picker (Ember Launcher's): its answer goes to nativeDocumentResult. */
     private static final int PICK_DOCUMENT = 4101;
 
     /** The build with native mods this game runs (loadGame), or null for the APK's own. */
     private File modBuild;
 
     /** The build with native mods loaded in place of the APK's library (android_lib.rs). */
-    private static final String GAME_LIBRARY = "STARLING_GAME_LIBRARY";
+    private static final String GAME_LIBRARY = "EMBER_GAME_LIBRARY";
     /** This install of the APK (NativeMods.stamp), for game/native_builds.rs. */
-    private static final String APK_STAMP = "STARLING_APK";
+    private static final String APK_STAMP = "EMBER_APK";
 
     /**
      * Loads the game library with this class loader, so the native methods resolve: a build with
@@ -99,7 +99,7 @@ public class StarlingActivity extends NativeActivity {
     private void loadGame() {
         // The game's thread (android_main, which android-activity starts with std's default 2 MiB
         // stack) builds the game and the world renderer in frames of about a megabyte each since
-        // Horizon of 2026-11, past that stack's end. Rust's threads take this size unless they ask
+        // Ember Launcher of 2026-11, past that stack's end. Rust's threads take this size unless they ask
         // for one, and std reads it once, at the first thread: before the library is loaded. As
         // Linux gives a desktop game's main thread; the player's own setting is kept.
         try {
@@ -160,8 +160,8 @@ public class StarlingActivity extends NativeActivity {
     /** The game has drawn: the window may show (firstFrame). */
     private volatile boolean drawn;
 
-    /** Shared storage's Starling folder when the player allowed the app to use it, else null:
-     *  StarlingDev for Starling Dev (build_apk.py --dev) and StarlingPreview for Starling Preview
+    /** Shared storage's Ember Launcher folder when the player allowed the app to use it, else null:
+     *  StarlingDev for Ember Launcher (build_apk.py --dev) and StarlingPreview for Ember Launcher
      *  (--preview), which keep out of the release's. */
     static String sharedFolder(Context context) {
         boolean allowed = Build.VERSION.SDK_INT >= 30
@@ -169,8 +169,8 @@ public class StarlingActivity extends NativeActivity {
                 : context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                         == PackageManager.PERMISSION_GRANTED;
         String id = context.getPackageName();
-        String name = id.endsWith(".dev") ? "StarlingDev"
-                : id.endsWith(".preview") ? "StarlingPreview" : "Starling";
+        String name = id.endsWith(".dev") ? "EmberDev"
+                : id.endsWith(".preview") ? "EmberPreview" : "Ember";
         return allowed
                 ? new File(Environment.getExternalStorageDirectory(), name).getPath()
                 : null;
@@ -184,7 +184,7 @@ public class StarlingActivity extends NativeActivity {
 
     /** Only the explicitly exported diagnostic ZIP is shared; no app data directory grant. */
     public void shareDiagnostic(final String name) {
-        if (!name.matches("starling-diagnostics-[0-9]+\\.zip")) return;
+        if (!name.matches("ember-diagnostics-[0-9]+\\.zip")) return;
         runOnUiThread(new Runnable() {
             @Override public void run() {
                 Uri uri = Uri.parse("content://" + getPackageName() + ".updates/diagnostics/" + name);
@@ -680,7 +680,7 @@ public class StarlingActivity extends NativeActivity {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), 0, warning.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        message.append("\n\nThe game another server sends back runs inside Starling with full "
+        message.append("\n\nThe game another server sends back runs inside Ember Launcher with full "
                 + "access, including your worlds and your signed-in account. Only use a server you "
                 + "run yourself or fully trust. Your native mods are the only files sent to it.");
 
@@ -701,7 +701,7 @@ public class StarlingActivity extends NativeActivity {
                         }
                     }
                 })
-                .setNeutralButton("Use Starling's", new DialogInterface.OnClickListener() {
+                .setNeutralButton("Use Ember Launcher's", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         NativeMods.chooseBuildServer(StarlingActivity.this, null);
@@ -724,13 +724,13 @@ public class StarlingActivity extends NativeActivity {
         return names.toString();
     }
 
-    /** Whether the player allowed the Starling folder (they may have just come back from it). */
+    /** Whether the player allowed the Ember Launcher folder (they may have just come back from it). */
     public boolean fileAccessAllowed() {
         return sharedFolder(this) != null;
     }
 
     /**
-     * Android's setting that allows the Starling folder, in a task of its own: home and Starling's
+     * Android's setting that allows the Ember Launcher folder, in a task of its own: home and Ember Launcher's
      * icon bring the player back to the game, not to the setting.
      */
     public void openFileAccessSettings() {
@@ -791,7 +791,7 @@ public class StarlingActivity extends NativeActivity {
     }
 
     /**
-     * The launcher's file picker (Horizon Android's): the document chosen goes to the launcher,
+     * The launcher's file picker (Ember Launcher's): the document chosen goes to the launcher,
      * which reads it through the content resolver and puts it where it belongs.
      */
     public void pickDocument() {
@@ -828,13 +828,13 @@ public class StarlingActivity extends NativeActivity {
         return true;
     }
 
-    /** Whether Horizon Android is on the phone, so its worlds can come over (the setup asks). */
+    /** Whether Ember Launcher is on the phone, so its worlds can come over (the setup asks). */
     public boolean horizonAndroidInstalled() {
         return HorizonImport.installed(this);
     }
 
     /**
-     * The system's folder picker on Horizon Android's folder; its worlds and packs go to the
+     * The system's folder picker on Ember Launcher's folder; its worlds and packs go to the
      * game's import inbox (HorizonImport). False when it is not installed or nothing can pick.
      */
     public boolean importFromHorizonAndroid() {
@@ -857,7 +857,7 @@ public class StarlingActivity extends NativeActivity {
     /**
      * The system's file manager on a folder; false where none can show it. A folder of the game's
      * opens through this app's own provider (GameFolderProvider), which shows it in shared storage
-     * and in the app's own files alike, as Horizon Android did. Another one of shared storage opens
+     * and in the app's own files alike, as Ember Launcher did. Another one of shared storage opens
      * through the storage's provider. When nothing opens, the player is told where to look.
      */
     public boolean openFolder(String path) {
@@ -878,7 +878,7 @@ public class StarlingActivity extends NativeActivity {
             }
         }
         // A folder the Files app can't show at all (the app's own native mods) is the game's to
-        // explain: it offers the Starling folder.
+        // explain: it offers the Ember Launcher folder.
         if (id != null || shared) {
             runOnUiThread(new Runnable() {
                 @Override
@@ -971,7 +971,7 @@ public class StarlingActivity extends NativeActivity {
         if (clipboard == null) {
             return false;
         }
-        clipboard.setPrimaryClip(ClipData.newPlainText("Starling", text));
+        clipboard.setPrimaryClip(ClipData.newPlainText("Ember Launcher", text));
         return true;
     }
 
@@ -1011,7 +1011,7 @@ public class StarlingActivity extends NativeActivity {
 
     /**
      * Android's package installer on an update the game downloaded to files/updates/: it asks the
-     * player to allow installing from Starling the first time, then to update; once installed it
+     * player to allow installing from Ember Launcher the first time, then to update; once installed it
      * offers to open the game again. False where no installer takes it.
      */
     public boolean installUpdate(String name) {

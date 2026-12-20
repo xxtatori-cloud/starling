@@ -1,4 +1,4 @@
-//! Horizon Android's diagnostic reports, integrated with Starling's game settings.
+//! Ember Launcher's diagnostic reports, integrated with Ember Launcher's game settings.
 use super::Game;
 use horizon_client::{lang, logging};
 use serde_json::{Value, json};
@@ -132,7 +132,7 @@ pub(super) fn open_diagnostics() {
             entries
                 .flatten()
                 .filter_map(|e| e.file_name().into_string().ok())
-                .filter(|n| n.starts_with("starling-diagnostics-") && n.ends_with(".zip"))
+                .filter(|n| n.starts_with("ember-diagnostics-") && n.ends_with(".zip"))
                 .max()
         })
         .is_some_and(|name| crate::android::share_diagnostic(&name));

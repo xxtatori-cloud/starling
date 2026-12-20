@@ -3,7 +3,7 @@
 //! atlas's skin slots, where the local player's model (first and third person, the inventory's)
 //! and the player list's head take it in place of the profile's skin (`update_remote_skins`).
 //! Each profile (Microsoft, Ely.by, offline) wears its own choice; a Microsoft account can upload
-//! it to its profile and an Ely.by account changes its own on ely.by, as in Horizon Android's
+//! it to its profile and an Ely.by account changes its own on ely.by, as in Ember Launcher's
 //! wardrobe.
 use super::Game;
 use horizon_client::{
@@ -165,7 +165,7 @@ impl Game<'_> {
         if !self.own_skin.loaded
             && let Err(e) = self.put_on_profile_skin()
         {
-            log::warn!("Horizon: own skin: {e}");
+            log::warn!("Ember Launcher: own skin: {e}");
         }
         // None for the default skin.
         self.own_skin.image.as_ref()?;
@@ -185,7 +185,7 @@ impl Game<'_> {
     /// Skin Customization's name: kept for the next world or server.
     pub(in crate::game) fn keep_player_name(&mut self, name: &str) {
         if let Err(e) = offline_name::choose(&Self::player_dir(), name) {
-            log::warn!("Horizon: {e}");
+            log::warn!("Ember Launcher: {e}");
             self.ui.options.skin_warning(e);
         }
         self.own_skin.worlds_name = None;
@@ -195,7 +195,7 @@ impl Game<'_> {
     /// Skin Customization's Ely.by Skins: kept, and the skins shown again.
     pub(in crate::game) fn keep_elyby(&mut self, on: bool) {
         if let Err(e) = horizon_client::elyby::set_enabled(&Self::player_dir(), on) {
-            log::warn!("Horizon: could not keep Ely.by Skins: {e}");
+            log::warn!("Ember Launcher: could not keep Ely.by Skins: {e}");
         }
         self.own_skin.elyby_on = Some(on);
         self.own_skin.title = None;
@@ -367,13 +367,13 @@ impl Game<'_> {
     /// Skin Customization's skin or model: kept and put on.
     pub(in crate::game) fn choose_own_skin(&mut self, choice: SkinChoice) {
         if let Err(error) = self.put_on_skin(choice.clone()) {
-            log::warn!("Horizon: own skin: {error}");
+            log::warn!("Ember Launcher: own skin: {error}");
             self.ui.options.refresh_skin_page();
             self.ui.options.skin_warning(error);
             return;
         }
         if let Err(e) = self.keep_skin_choice(&choice) {
-            log::warn!("Horizon: could not keep the skin: {e}");
+            log::warn!("Ember Launcher: could not keep the skin: {e}");
             self.ui
                 .options
                 .skin_warning(format!("Could not keep the skin: {e}"));
@@ -406,12 +406,12 @@ impl Game<'_> {
             slim: self.own_skin.choice.slim,
         };
         if let Err(e) = self.keep_skin_choice(&choice) {
-            log::warn!("Horizon: could not keep the skin: {e}");
+            log::warn!("Ember Launcher: could not keep the skin: {e}");
         }
         let worn = self.put_on_skin(choice);
         self.ui.options.refresh_skin_page();
         if let Err(e) = worn {
-            log::warn!("Horizon: own skin: {e}");
+            log::warn!("Ember Launcher: own skin: {e}");
             self.ui.options.skin_warning(e);
         }
     }
@@ -630,7 +630,7 @@ impl Game<'_> {
                     let _ = send.send(super::perspective::player_type(&root));
                 });
             if let Err(e) = read {
-                log::warn!("Horizon: the title screen's player: {e}");
+                log::warn!("Ember Launcher: the title screen's player: {e}");
             }
             self.own_skin.title_model = Some(receive);
             None

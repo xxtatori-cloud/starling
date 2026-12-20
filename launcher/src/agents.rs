@@ -204,10 +204,10 @@ mod tests {
         let codex = &all[1];
         assert!(codex
             .config
-            .contains("command = \"/Applications/Horizon Launcher.app"));
+            .contains("command = \"/Applications/Ember Launcher.app"));
         assert_eq!(
-            toml_string(r#"C:\Horizon\"x".exe"#),
-            r#""C:\\Horizon\\\"x\".exe""#
+            toml_string(r#"C:\Ember Launcher\"x".exe"#),
+            r#""C:\\Ember Launcher\\\"x\".exe""#
         );
         assert!(all.iter().any(|c| c.id == "cursor" && c.add.is_none()));
     }

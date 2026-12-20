@@ -2,7 +2,7 @@
 //! load), in place of the loading failure. Sign in with the Microsoft account that owns the game
 //! (accounts.rs) or play offline, the official files fetched, then prepared on the phone
 //! (preparer.rs); or the resources prepared on a computer, picked as before. Drawn with the
-//! embedded Horizon font: the game's own is part of what is missing. While it waits, water to fish in (fishing.rs), and the
+//! embedded Ember Launcher font: the game's own is part of what is missing. While it waits, water to fish in (fishing.rs), and the
 //! game's settings, drawn in the low-budget skin the app carries (packaging/lowbudget).
 mod account_form;
 pub(super) mod fishing;
@@ -24,11 +24,11 @@ use winit::event::{Touch, TouchPhase};
 /// What the screen offers now.
 #[derive(Clone, Debug, PartialEq)]
 enum Step {
-    /// Before anything: the Starling folder the title screen offers too (files_offer.rs), so the
+    /// Before anything: the Ember Launcher folder the title screen offers too (files_offer.rs), so the
     /// game's files are where a player can reach them, and a bug report's log with them.
     #[cfg(target_os = "android")]
     Folder(super::files_offer::Stage),
-    /// Horizon Android is on the phone: its worlds and resource packs can come over
+    /// Ember Launcher is on the phone: its worlds and resource packs can come over
     /// (HorizonImport.java). True once its folder was asked for: they are arriving.
     #[cfg(target_os = "android")]
     Horizon(bool),
@@ -69,14 +69,14 @@ enum Step {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Action {
-    /// The Starling folder: Android's setting that allows it, or, allowed, the restart that moves
+    /// The Ember Launcher folder: Android's setting that allows it, or, allowed, the restart that moves
     /// the files.
     #[cfg(target_os = "android")]
     Folder,
     /// Not now (asked again on the title screen only if not turned down), or Later.
     #[cfg(target_os = "android")]
     FolderLater,
-    /// Horizon Android's folder in the system's picker (again, if the player came back without
+    /// Ember Launcher's folder in the system's picker (again, if the player came back without
     /// picking it).
     #[cfg(target_os = "android")]
     Horizon,
@@ -114,13 +114,13 @@ enum Action {
 pub(super) struct Setup {
     /// The saved sign-in renewed, once.
     resumed: bool,
-    /// The Starling folder's setting opened, waiting for the player to come back from it.
+    /// The Ember Launcher folder's setting opened, waiting for the player to come back from it.
     #[cfg(target_os = "android")]
     folder_asked: bool,
-    /// The Starling folder put off for this start (Later).
+    /// The Ember Launcher folder put off for this start (Later).
     #[cfg(target_os = "android")]
     folder_later: bool,
-    /// Whether Horizon Android is installed, asked of Android once.
+    /// Whether Ember Launcher is installed, asked of Android once.
     #[cfg(target_os = "android")]
     horizon_installed: Cell<Option<bool>>,
     /// Its folder asked for: its worlds and packs are on their way to the import inbox.
@@ -288,7 +288,7 @@ fn account_step(setup: &Setup, state: State) -> Step {
     }
 }
 
-/// The Starling folder's offer where it stands, while the game folder is still the app's own
+/// The Ember Launcher folder's offer where it stands, while the game folder is still the app's own
 /// files and the player has not turned it down.
 #[cfg(target_os = "android")]
 fn folder_offer(setup: &Setup) -> Option<super::files_offer::Stage> {
@@ -306,9 +306,9 @@ fn folder_offer(setup: &Setup) -> Option<super::files_offer::Stage> {
     })
 }
 
-/// Written once the player answered Horizon Android's offer (Next or Skip here, Done or Not now
+/// Written once the player answered Ember Launcher's offer (Next or Skip here, Done or Not now
 /// over the title, game/files_offer.rs): it is not made again. It came back on every start until
-/// the worlds came over, and a player keeping Horizon Android installed saw it every time.
+/// the worlds came over, and a player keeping Ember Launcher installed saw it every time.
 #[cfg(target_os = "android")]
 pub(super) fn horizon_answered() -> std::path::PathBuf {
     horizon_client::logging::private_home().join("horizon-android-import-answered")
@@ -319,7 +319,7 @@ pub(super) fn horizon_answered() -> std::path::PathBuf {
 pub(super) static HORIZON_LATER: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
-/// Whether to offer Horizon Android's worlds and packs: it is installed, and not answered yet.
+/// Whether to offer Ember Launcher's worlds and packs: it is installed, and not answered yet.
 #[cfg(target_os = "android")]
 fn horizon_offer(setup: &Setup) -> bool {
     if horizon_answered().exists() || HORIZON_LATER.load(std::sync::atomic::Ordering::Relaxed) {
@@ -374,22 +374,22 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
         }
         #[cfg(target_os = "android")]
         Step::Horizon(false) => (
-            "Coming from Horizon Android?",
-            "Horizon Android is part of Starling now: bring your worlds and resource packs over. \
-             Close Horizon Android first, then, in the folder that opens, tap Use this folder and \
+            "Coming from Ember Launcher?",
+            "Ember Launcher is part of Ember Launcher now: bring your worlds and resource packs over. \
+             Close Ember Launcher first, then, in the folder that opens, tap Use this folder and \
              Allow."
                 .into(),
-            Some("They are copied: Horizon Android keeps its own.".into()),
+            Some("They are copied: Ember Launcher keeps its own.".into()),
         ),
         #[cfg(target_os = "android")]
         Step::Horizon(true) => (
-            "Coming from Horizon Android?",
+            "Coming from Ember Launcher?",
             "Your worlds and resource packs are on their way: the note at the top says what each \
              one added. Tap Next when they are in."
                 .into(),
             None,
         ),
-        Step::Start => ("Set up Starling", tr("setup.intro"), None),
+        Step::Start => ("Set up Ember Launcher", tr("setup.intro"), None),
         Step::Offline => (
             "Are you sure?",
             "You will not be able to play on most servers! We highly recommend signing in with \
@@ -397,8 +397,8 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
                 .into(),
             None,
         ),
-        Step::Talking(message) => ("Set up Starling", message.clone(), None),
-        Step::AccountForm => ("Set up Starling", String::new(), None),
+        Step::Talking(message) => ("Set up Ember Launcher", message.clone(), None),
+        Step::AccountForm => ("Set up Ember Launcher", String::new(), None),
         Step::Code { link, .. } => (
             "Sign in with Microsoft",
             format!("On {link}, enter this code:"),
@@ -454,18 +454,18 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
         Step::Unpacking => ("Preparing the game", "Unpacking Java.".into(), None),
         Step::Preparing(line) => (
             "Preparing the game",
-            "This takes a few minutes. Keep Starling open.".into(),
+            "This takes a few minutes. Keep Ember Launcher open.".into(),
             Some(line.clone()),
         ),
         #[cfg(target_os = "android")]
         Step::StartupScreen { error, .. } => (
-            "Starling is ready",
-            "Open the launcher or go straight to the game. Starling remembers your choice. Change it anytime in Settings > Launcher."
+            "Ember Launcher is ready",
+            "Open the launcher or go straight to the game. Ember Launcher remembers your choice. Change it anytime in Settings > Launcher."
                 .into(),
             error.clone(),
         ),
         Step::Done => (
-            "Starting Starling",
+            "Starting Ember Launcher",
             "The game files are ready.".into(),
             None,
         ),
@@ -898,7 +898,7 @@ impl Loading {
             .pond
             .set(pond.map(|_| [0.0, below, w, h - below]));
         // The inbox's banner over it all, since the setup polls the inbox too: what its file
-        // picker, or Horizon Android's folder, added.
+        // picker, or Ember Launcher's folder, added.
         self.imports.draw(atlas, batch);
     }
 
@@ -1068,7 +1068,7 @@ impl Loading {
                 if crate::android::import_horizon_android() {
                     self.setup.horizon_picked = true;
                 } else {
-                    log::warn!("Horizon: no folder picker for Horizon Android's files");
+                    log::warn!("Horizon: no folder picker for Ember Launcher's files");
                 }
             }
             #[cfg(target_os = "android")]

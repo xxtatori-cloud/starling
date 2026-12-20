@@ -120,7 +120,7 @@ impl Recipes {
                 .iter()
                 .map(|k| format!("{} {k}", out.by_type.get(k).map_or(0, HashMap::len)))
                 .collect();
-            log::info!("Horizon: Create recipes by item: {}", counts.join(", "));
+            log::info!("Ember Launcher: Create recipes by item: {}", counts.join(", "));
         }
         out
     }

@@ -1,5 +1,5 @@
 //! Create's basin and the machines working on it, where this game simulates the world
-//! (Starling; ported from Create 6.0.10, MIT, licenses/create-MIT.txt): the basin's items and
+//! (Ember Launcher; ported from Create 6.0.10, MIT, licenses/create-MIT.txt): the basin's items and
 //! fluids (BasinBlockEntity, BasinBlock), a mechanical mixer two blocks above it mixing
 //! (MechanicalMixerBlockEntity, BasinOperatingBlockEntity) and a press there compacting
 //! (MechanicalPressBlockEntity.tryProcessInBasin), each by BasinRecipe.apply. A basin's heat
@@ -148,7 +148,7 @@ impl BasinRecipes {
             .map(|k| format!("{} {k}", out.by_type.get(k).map_or(0, Vec::len)))
             .collect();
         if out.by_type.values().any(|l| !l.is_empty()) {
-            log::info!("Horizon: basin recipes: {}", counts.join(", "));
+            log::info!("Ember Launcher: basin recipes: {}", counts.join(", "));
         }
         out
     }

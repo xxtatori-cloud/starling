@@ -27,8 +27,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const SKY: [u32; 15] = [
-    0x0a0919, 0x0f0c28, 0x151136, 0x1d1444, 0x281850, 0x361b5b, 0x481e66, 0x5d236e, 0x752873,
-    0x902f76, 0xab3a75, 0xc64a71, 0xde5f6a, 0xef7c63, 0xf89d62,
+    0x0d0605, 0x150908, 0x1e0c09, 0x2a100a, 0x3a150b, 0x4f1b0b, 0x69220c, 0x862b0d, 0xa8380e,
+    0xc94a12, 0xe8641a, 0xff7a2f, 0xff9a3d, 0xffb347, 0xffc56b,
 ];
 const SKY_STEPS: usize = SKY.len() - 4;
 /// The sky gradient's stop positions, `(i / SKY_STEPS)^(1 / 2.3)`: `sky_rgb` runs once per
@@ -37,16 +37,16 @@ static SKY_STOPS: std::sync::LazyLock<[f64; SKY_STEPS + 1]> = std::sync::LazyLoc
     std::array::from_fn(|i| (i as f64 / SKY_STEPS as f64).powf(1. / 2.3))
 });
 const SUN: [u32; 7] = [
-    0xfff5d2, 0xffe4a0, 0xffca78, 0xffac5f, 0xff8c58, 0xfb6c62, 0xee5277,
+    0xfff8e0, 0xffe9b0, 0xffd27a, 0xffb347, 0xff8a3d, 0xff5a1f, 0xd92d0f,
 ];
-const HALO: u32 = 0xff8d6a;
-const FOG: u32 = 0xe0697c;
-const RIM: u32 = 0xffb27c;
-const CLOUD_HIGH: u32 = 0x5f2c7c;
-const CLOUD_LOW: u32 = 0xc95985;
-const CLOUD_TOP: u32 = 0xf3a6bd;
-const FIREFLY: u32 = 0xffd98c;
-const STAR_COOL: u32 = 0xd2c8ff;
+const HALO: u32 = 0xff7a2f;
+const FOG: u32 = 0xc2450f;
+const RIM: u32 = 0xffb347;
+const CLOUD_HIGH: u32 = 0x4a1e12;
+const CLOUD_LOW: u32 = 0xb84e22;
+const CLOUD_TOP: u32 = 0xffb07a;
+const FIREFLY: u32 = 0xffd27a;
+const STAR_COOL: u32 = 0xe8d5c8;
 const STAR_WARM: u32 = 0xfff3e4;
 const MARGIN: i32 = 20;
 /// The mockup's sun: right of centre, a little bigger and higher (`wideSun`), on wide windows.
@@ -371,8 +371,8 @@ impl Model {
                 170.,
                 0.2,
                 0.25,
-                0x3f1f5c,
-                0xc45a7f,
+                0x3a1a12,
+                0xd9703a,
                 1.,
             ),
             ridge(
@@ -383,8 +383,8 @@ impl Model {
                 130.,
                 0.35,
                 0.55,
-                0x25123e,
-                0x7a3068,
+                0x24110c,
+                0x8a3a1c,
                 0.8,
             ),
             ridge(
@@ -395,8 +395,8 @@ impl Model {
                 100.,
                 0.5,
                 1.,
-                0x100a1f,
-                0x2c1640,
+                0x100705,
+                0x3a1a12,
                 0.6,
             ),
         ];

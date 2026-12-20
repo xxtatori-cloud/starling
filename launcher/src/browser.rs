@@ -1,11 +1,11 @@
 //! The mod browser's sources: search Modrinth (CurseForge support is coming soon) for what
-//! Horizon loads, say how well each result runs, and download a file only after its checksum
+//! Ember Launcher loads, say how well each result runs, and download a file only after its checksum
 //! matches (docs/mod-browser.md).
 //!
-//! Offered: Java mods (Fabric, NeoForge, Forge), whose content Horizon ports and whose jar is
+//! Offered: Java mods (Fabric, NeoForge, Forge), whose content Ember Launcher ports and whose jar is
 //! checked before install ([`java`]), modpacks (imported and ported), resource packs
 //! (`resourcepacks/`) and data packs (into a world, [`installed::install_datapack`]). Java code
-//! itself doesn't run in Horizon (docs/modding/src/how-to/content-mods.md).
+//! itself doesn't run in Ember Launcher (docs/modding/src/how-to/content-mods.md).
 pub mod curseforge;
 pub mod details;
 pub mod download;
@@ -20,11 +20,11 @@ pub use horizon_mod_package::install_lock::{lock_home, try_lock_home, HomeLockGu
 
 use serde::{Deserialize, Serialize};
 
-/// The Minecraft version Horizon plays: the pinned version, so a port's regenerated
+/// The Minecraft version Ember Launcher plays: the pinned version, so a port's regenerated
 /// `crates/horizon-core/src/version.rs` moves it with everything else (docs/version-ports.md).
 pub const GAME: &str = horizon_platform::version::VERSION_ID;
 
-/// What a project is, as far as Horizon is concerned.
+/// What a project is, as far as Ember Launcher is concerned.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Kind {
@@ -32,7 +32,7 @@ pub enum Kind {
     Modpack,
     /// A Java mod: its content is ported ([`java`]).
     Mod,
-    /// One of Horizon's own shader packs (`.hshader`, docs/shaders.md), from Horizon's registry
+    /// One of Ember Launcher's own shader packs (`.hshader`, docs/shaders.md), from Ember Launcher's registry
     /// only.
     Shader,
     /// A data pack: it goes into one world's `datapacks/` (`crate::datapacks`).
@@ -75,7 +75,7 @@ impl Kind {
 pub enum SourceId {
     Modrinth,
     CurseForge,
-    /// Horizon's own registry of reviewed mods, modpacks and resource packs ([`horizon`]).
+    /// Ember Launcher's own registry of reviewed mods, modpacks and resource packs ([`horizon`]).
     Horizon,
 }
 
@@ -84,12 +84,12 @@ impl SourceId {
         match self {
             SourceId::Modrinth => "Modrinth",
             SourceId::CurseForge => "CurseForge",
-            SourceId::Horizon => "Horizon",
+            SourceId::Horizon => "Ember Launcher",
         }
     }
 
     /// The source a list names after the author ("from {source}") for project `id`: Modrinth and
-    /// CurseForge always, Horizon's registry only for Horizon's own projects
+    /// CurseForge always, Ember Launcher's registry only for Ember Launcher's own projects
     /// ([`horizon::official`]), so a contributor's project reads "by <author>" alone.
     pub fn shown_for(self, id: &str) -> Option<&'static str> {
         match self {
@@ -99,10 +99,10 @@ impl SourceId {
     }
 }
 
-/// How well a project runs in Horizon.
+/// How well a project runs in Ember Launcher.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Support {
-    /// Made for the version Horizon plays, and Horizon reads everything it uses.
+    /// Made for the version Ember Launcher plays, and Ember Launcher reads everything it uses.
     Works,
     /// It loads, with the limit said.
     Partial(String),
@@ -177,7 +177,7 @@ pub struct FileRef {
     pub name: String,
     pub size: u64,
     pub sha512: Option<String>,
-    /// What Horizon's registry lists.
+    /// What Ember Launcher's registry lists.
     pub sha256: Option<String>,
     pub sha1: Option<String>,
     pub primary: bool,
@@ -278,11 +278,11 @@ pub trait Source: Send + Sync {
 
 /// What the launcher says wherever CurseForge would be.
 pub const CURSEFORGE_SOON: &str = "CurseForge support is coming soon.";
-/// What another source answers for shader packs: Horizon's own are on its registry only.
+/// What another source answers for shader packs: Ember Launcher's own are on its registry only.
 pub const SHADERS_ON_HORIZON: &str =
-    "Horizon's shader packs are on Horizon's registry: pick Horizon.";
+    "Ember Launcher's shader packs are on Ember Launcher's registry: pick Ember Launcher.";
 
-/// The sources this launcher uses: Modrinth and Horizon's registry. CurseForge support is coming
+/// The sources this launcher uses: Modrinth and Ember Launcher's registry. CurseForge support is coming
 /// soon: its API needs a paid key, so no search or install goes to it; `curseforge` is kept for
 /// then.
 pub fn sources() -> Vec<Box<dyn Source>> {
@@ -294,14 +294,14 @@ pub fn source(id: SourceId) -> Option<Box<dyn Source>> {
     sources().into_iter().find(|s| s.id() == id)
 }
 
-/// How well a project of `kind` made for `game_versions` and `loaders` runs in Horizon.
+/// How well a project of `kind` made for `game_versions` and `loaders` runs in Ember Launcher.
 pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Support {
     if loaders.iter().any(|l| l == horizon::LOADER) {
-        // Made for Horizon and reviewed: it runs when it is for the version Horizon plays.
+        // Made for Ember Launcher and reviewed: it runs when it is for the version Ember Launcher plays.
         return match newest_release(game_versions)
             .filter(|_| !game_versions.iter().any(|v| v == GAME))
         {
-            Some(other) => Support::No(format!("Made for Horizon on {other}.")),
+            Some(other) => Support::No(format!("Made for Ember Launcher on {other}.")),
             None => Support::Works,
         };
     }
@@ -319,9 +319,9 @@ pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Supp
             }
         }
         Kind::Modpack => {
-            Support::Partial("Horizon runs the mods it can port, from your own downloads.".into())
+            Support::Partial("Ember Launcher runs the mods it can port, from your own downloads.".into())
         }
-        Kind::Shader => Support::No("Not one of Horizon's own shader packs.".into()),
+        Kind::Shader => Support::No("Not one of Ember Launcher's own shader packs.".into()),
         Kind::DataPack => {
             let made_for = match newest_release(game_versions) {
                 _ if game_versions.iter().any(|v| v == GAME) => String::new(),
@@ -336,7 +336,7 @@ pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Supp
             } else if !game_versions.iter().any(|v| portable_version(v)) {
                 let newest = newest_release(game_versions).unwrap_or("an unknown version");
                 Support::No(format!(
-                    "Made for {newest}: Horizon ports mods made for 1.21 and later."
+                    "Made for {newest}: Ember Launcher ports mods made for 1.21 and later."
                 ))
             } else {
                 Support::Partial(
@@ -347,11 +347,11 @@ pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Supp
     }
 }
 
-/// What a data pack does in Horizon today, said before install; the install says it for the
+/// What a data pack does in Ember Launcher today, said before install; the install says it for the
 /// pack's own files (`crate::datapacks::coverage`).
 pub fn datapack_support() -> &'static str {
     crate::i18n::tr(
-        "Horizon runs a data pack's functions, function tags, predicates, item modifiers, recipes, loot tables, advancements, villager trades, damage types, most tags and most worldgen (biomes, features, structures, dimensions). Other files, such as world presets, are not read yet.",
+        "Ember Launcher runs a data pack's functions, function tags, predicates, item modifiers, recipes, loot tables, advancements, villager trades, damage types, most tags and most worldgen (biomes, features, structures, dimensions). Other files, such as world presets, are not read yet.",
     )
 }
 

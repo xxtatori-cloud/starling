@@ -249,7 +249,7 @@ impl Launcher {
         self.instances.dialog.as_ref()?.java.minecraft(versions)
     }
 
-    /// The Horizon version an instance plays: the one it keeps, else the one it follows.
+    /// The Ember Launcher version an instance plays: the one it keeps, else the one it follows.
     pub(super) fn draft_horizon(&self) -> Option<String> {
         let pin = self.instances.dialog.as_ref()?.pin.clone();
         pin.or_else(|| self.followed_version())
@@ -263,7 +263,7 @@ impl Launcher {
             .or_else(|| self.horizon_choices().into_iter().next())
     }
 
-    /// The Horizon versions the dialog offers (the mockup's `data.nightlies`): see
+    /// The Ember Launcher versions the dialog offers (the mockup's `data.nightlies`): see
     /// [`horizon_choices`].
     pub(super) fn horizon_choices(&self) -> Vec<String> {
         let releases = match &self.releases {
@@ -273,7 +273,7 @@ impl Launcher {
         horizon_choices(releases, &self.installed)
     }
 
-    /// The release to download for the Horizon version `tag`, when it isn't installed.
+    /// The release to download for the Ember Launcher version `tag`, when it isn't installed.
     pub(super) fn release_to_install(&self, tag: &str) -> Option<Release> {
         let Load::Ready(releases) = &self.releases else {
             return None;
@@ -284,7 +284,7 @@ impl Launcher {
             .cloned()
     }
 
-    /// The mark an instance shows when nothing is chosen: Horizon's, the grass block, its
+    /// The mark an instance shows when nothing is chosen: Ember Launcher's, the grass block, its
     /// loader's logo.
     fn auto_mark(&mut self, kind: NewKind, loader: Loader, size: f32) -> AnyElement {
         let mark = match kind {
@@ -384,8 +384,8 @@ impl Launcher {
         );
         let mut summary = match kind {
             NewKind::Horizon => match self.draft_horizon() {
-                Some(tag) => format!("Horizon · {}", version_label(&tag)),
-                None => "Horizon".into(),
+                Some(tag) => format!("Ember Launcher · {}", version_label(&tag)),
+                None => "Ember Launcher".into(),
             },
             NewKind::Vanilla => format!("{} · {minecraft}", tr("Vanilla")),
             NewKind::Modded => format!("{} · {minecraft}", loader.name()),
@@ -419,8 +419,8 @@ impl Launcher {
             let (id, title, note) = match k {
                 NewKind::Horizon => (
                     "horizon",
-                    tr("Horizon"),
-                    tr("Minecraft rebuilt in Rust, with Horizon mods").to_string(),
+                    tr("Ember Launcher"),
+                    tr("Minecraft rebuilt in Rust, with Ember Launcher mods").to_string(),
                 ),
                 NewKind::Vanilla => (
                     "vanilla",
@@ -588,7 +588,7 @@ impl Launcher {
         let (busy, copy, error) = (d.busy, d.copy, d.error.clone());
         let title = match (editing, kind) {
             (Some(i), _) => trf("Edit {name}", &[("name", &i.name)]),
-            (None, NewKind::Horizon) => tr("A new Horizon instance").into(),
+            (None, NewKind::Horizon) => tr("A new Ember Launcher instance").into(),
             (None, NewKind::Vanilla) => tr("A new vanilla instance").into(),
             (None, NewKind::Modded) => tr("A new modded instance").into(),
         };
@@ -802,7 +802,7 @@ impl Launcher {
             .child(buttons.flex_none())
     }
 
-    /// Horizon's versions, the newest first: picking the one the launcher plays lets the
+    /// Ember Launcher's versions, the newest first: picking the one the launcher plays lets the
     /// instance follow it; any other is kept, and installed on Create when it isn't yet.
     fn horizon_versions(&mut self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
@@ -860,7 +860,7 @@ impl Launcher {
         let selected = self.selected_instance().cloned();
         let from = selected
             .as_ref()
-            .map_or_else(|| "Horizon".into(), |i| i.name.clone());
+            .map_or_else(|| "Ember Launcher".into(), |i| i.name.clone());
         let icon = match &selected {
             Some(i) => self.glass_instance_icon(i, 36.),
             None => self.horizon_mark(36.),

@@ -21,7 +21,7 @@ import java.util.Locale;
  * The game folder as a place in Android's Files app and the system's file pickers: browse, open,
  * copy in and out, rename, delete. GameFolder holds the paths and the file operations; this is the
  * part that speaks to Android. MANAGE_DOCUMENTS in the manifest lets only the system bind it; an
- * app reaches a file or folder only after the player picks it there. Adapted from Horizon Android's
+ * app reaches a file or folder only after the player picks it there. Adapted from Ember Launcher's
  * HorizonDocumentsProvider (THIRD_PARTY_NOTICES.md).
  */
 public final class GameFolderProvider extends DocumentsProvider {
@@ -45,12 +45,12 @@ public final class GameFolderProvider extends DocumentsProvider {
         return GameFolder.choose(context.getFilesDir(), StarlingActivity.sharedFolder(context));
     }
 
-    /** The manifest's authority, which follows the package: Starling and its Preview side by side. */
+    /** The manifest's authority, which follows the package: Ember Launcher and its Preview side by side. */
     private String authority() {
         return getContext().getPackageName() + ".documents";
     }
 
-    /** The app's name, as the phone lists it: Starling, Starling Preview... */
+    /** The app's name, as the phone lists it: Ember Launcher, Ember Launcher... */
     private String title() {
         Context context = getContext();
         return context.getApplicationInfo().loadLabel(context.getPackageManager()).toString();

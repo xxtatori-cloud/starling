@@ -461,7 +461,7 @@ fn a_cancelled_download_goes_on_where_it_stopped() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
-/// A version Horizon doesn't pin, as Mojang's list names it (its version file's sha1): the
+/// A version Ember Launcher doesn't pin, as Mojang's list names it (its version file's sha1): the
 /// client's sha1 comes from that checked file, and an old version's natives for this system
 /// (a classifier of their library, `${arch}` filled in) come with the libraries.
 #[test]

@@ -62,3 +62,7 @@ Take a screenshot of this page on your phone and send it to an AI assistant, lik
 ---
 
 Starling is unofficial: not an official Minecraft product, and not approved by or associated with Mojang or Microsoft. The game is [Horizon](https://github.com/ludovic111/horizon), by Ludovic Marie; Starling, the Android port, formerly Horizon Android, is by its co-founders [@JuanLuci](https://github.com/JuanLuci) and [@Vasysik](https://github.com/Vasysik). MIT licensed.
+
+---
+
+Ember Launcher — неофициальный форк, основан на Starling: https://github.com/starling-client/starling

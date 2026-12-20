@@ -1,4 +1,4 @@
-//! Sculk, a server host that sponsors Horizon (Ludovic, 2026-10-26): its wide banner on the Servers
+//! Sculk, a server host that sponsors Ember Launcher (Ludovic, 2026-10-26): its wide banner on the Servers
 //! page, and a card made for the sidebar on the other pages, where the banner's baked-in text was too
 //! small to read. The pictures are in the binary, never fetched; a click opens Sculk's page in the
 //! browser. A "Partner" label above each says it is an ad. After `SEEN_BEFORE_HIDE` seconds on screen
@@ -127,7 +127,7 @@ const GREY: u32 = 0x9aa6b2;
 const ON_CYAN: u32 = 0x062330;
 
 /// The promo code: Sculk's, never translated.
-const CODE: &str = "HORIZON15";
+const CODE: &str = "EMBER15";
 
 /// What the tall card needs of the sidebar's height, label included, with room for a third line of
 /// headline: below it the sidebar shows the compact card.
@@ -150,7 +150,7 @@ fn headline() -> StyledText {
     )])
 }
 
-/// "HORIZON15 · 15% off" in a dashed cyan frame, as on Sculk's banner.
+/// "EMBER15 · 15% off" in a dashed cyan frame, as on Sculk's banner.
 fn code_chip(size: f32, height: f32, glass: bool) -> Div {
     div()
         .flex()

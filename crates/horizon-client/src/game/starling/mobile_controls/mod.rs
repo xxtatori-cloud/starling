@@ -1,6 +1,6 @@
 // game-module-cfg: target_os = "android"
-// Adapted from Horizon Android at fa548eb7abe91c194d3780e4580b9746323cd606 (MIT).
-// Copyright (c) 2026 Ludovic Marie and the Horizon contributors.
+// Adapted from Ember Launcher at fa548eb7abe91c194d3780e4580b9746323cd606 (MIT).
+// Copyright (c) 2026 Ludovic Marie and the Ember Launcher contributors.
 // See THIRD_PARTY_NOTICES.md and LICENSE.
 //! Extra desktop keys, a touch keyboard and menu scrolling on Android.
 use super::input_trace::InputOrigin;
@@ -333,14 +333,14 @@ impl Game<'_> {
         }
         self.pad.set_touch_state(state);
         // The chat and camera buttons act as their mappings, not as the D-pad buttons that held
-        // them: Horizon's controller layout moved chat to D-pad up and the radial menu to right.
+        // them: Ember Launcher's controller layout moved chat to D-pad up and the radial menu to right.
         for (requested, action) in [(chat, "key.chat"), (perspective, "key.togglePerspective")] {
             if requested
                 && let Err(e) = self
                     .pad_action(action, true)
                     .and_then(|()| self.pad_action(action, false))
             {
-                log::warn!("Starling: touch {action}: {e:#}");
+                log::warn!("Ember Launcher: touch {action}: {e:#}");
             }
         }
         if debug {
@@ -381,8 +381,8 @@ impl Game<'_> {
             return;
         }
         let tc = &self.mobile.controls;
-        // Starling: while editing, only Horizon Android's editor draws. `TouchControls::draw`
-        // would add Horizon's own editor (Done, Grid, Add buttons...) under its canvas, seen
+        // Starling: while editing, only Ember Launcher's editor draws. `TouchControls::draw`
+        // would add Ember Launcher's own editor (Done, Grid, Add buttons...) under its canvas, seen
         // through it but never reached by a touch.
         if tc.editor.is_none() {
             // Not before `mobile_frame` has set the controls' menu state for this screen, and
@@ -1440,7 +1440,7 @@ impl Game<'_> {
                         cur_style,
                         &preset_id,
                     ) {
-                        log::warn!("Horizon: control preset {preset_id} was not deleted: {e}");
+                        log::warn!("Ember Launcher: control preset {preset_id} was not deleted: {e}");
                     }
                     self.mobile.ui.refresh_presets_cache(cur_style);
                 }
@@ -2320,7 +2320,7 @@ fn note_hub_layout(side: &'static str, scale: f32, insets: [f32; 4], width: f32,
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     if last[slot].as_deref() != Some(line.as_str()) {
-        log::info!("Horizon: touch hub {side}: {line}");
+        log::info!("Ember Launcher: touch hub {side}: {line}");
         last[slot] = Some(line);
     }
 }

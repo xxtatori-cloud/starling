@@ -1,9 +1,9 @@
 //! The Mods page: its tabs are the kinds (mods, modpacks, resource packs, shader packs, data
-//! packs). Search Horizon's own registry for what was made for Horizon, or Modrinth (CurseForge:
+//! packs). Search Ember Launcher's own registry for what was made for Ember Launcher, or Modrinth (CurseForge:
 //! coming soon) for Java mods, modpacks, resource packs and data packs (a Java instance's files
 //! always come from Modrinth, for its version), see where each comes
-//! from and how well it runs (a Java mod's jar is checked first; a Horizon mod says whether it is
-//! signed and what it may do), install it with its checksum checked, turn Horizon mods on and
+//! from and how well it runs (a Java mod's jar is checked first; a Ember Launcher mod says whether it is
+//! signed and what it may do), install it with its checksum checked, turn Ember Launcher mods on and
 //! off, and update or remove what was installed (`horizon_launcher::browser`). Imported modpacks
 //! are listed on its Modpacks tab.
 use super::line_edit::{self, Key, LineEdit};
@@ -32,7 +32,7 @@ const CHECKING: usize = 2;
 /// The sources to pick from on the tabs that have both ([`switches`]); CurseForge is shown
 /// beside them as coming soon.
 pub(super) const SOURCES: [(SourceId, &str); 2] = [
-    (SourceId::Horizon, "Horizon"),
+    (SourceId::Horizon, "Ember Launcher"),
     (SourceId::Modrinth, "Modrinth"),
 ];
 const PAGE: usize = 20;
@@ -48,7 +48,7 @@ pub(super) enum Event {
     Updates(HashMap<(SourceId, String), String>),
     /// A Java mod's check: its jar read, or why it couldn't be.
     Checked((SourceId, String), Result<Box<Check>, String>),
-    /// What a Horizon registry project says before install: signed or not, what it may do.
+    /// What a Ember Launcher registry project says before install: signed or not, what it may do.
     About(HashMap<String, Vec<String>>),
     /// Registry files taken down that the launcher turned off.
     TakenDown(Vec<String>),
@@ -88,7 +88,7 @@ pub(super) struct Mods {
     /// The registry native mods' versions the player picked on their Versions tab, by id
     /// (`horizon::chosen`), read with `installed`.
     pub(super) chosen: std::collections::BTreeMap<String, String>,
-    /// The Horizon the selected instance played when its updates were last looked for.
+    /// The Ember Launcher the selected instance played when its updates were last looked for.
     pub(super) checked_for: Option<String>,
     loaded: bool,
     /// Whether the page searched for the instance as it is (its version and loader).
@@ -524,7 +524,7 @@ impl Launcher {
                 ..Query::new(m.text.text(), m.kind)
             },
         };
-        // A Java instance's files are Modrinth's; Horizon's registry is for Horizon.
+        // A Java instance's files are Modrinth's; Ember Launcher's registry is for Ember Launcher.
         let source = match m.java_for(m.kind) {
             Some(_) => SourceId::Modrinth,
             None => m.source,
@@ -578,7 +578,7 @@ impl Launcher {
         });
     }
 
-    /// At start: recover interrupted updates, then update every Horizon instance's registry
+    /// At start: recover interrupted updates, then update every Ember Launcher instance's registry
     /// content when enabled ([`auto_update`]), reading the selected instance's list again after.
     pub(super) fn mods_auto_update(&mut self) {
         let enabled = self.settings.auto_updates_mods();
@@ -599,7 +599,7 @@ impl Launcher {
         });
     }
 
-    /// Turns a Horizon mod the browser installed on or off, as the game's Options > Mods does;
+    /// Turns a Ember Launcher mod the browser installed on or off, as the game's Options > Mods does;
     /// in a Java instance, renames its file.
     pub(super) fn mods_switch(&mut self, e: &installed::Entry) {
         let home = self.mods.home();
@@ -829,7 +829,7 @@ impl Launcher {
         let java = self.mods.java.clone();
         let instance = self
             .selected_instance()
-            .map_or_else(|| "Horizon".to_string(), |i| i.name.clone());
+            .map_or_else(|| "Ember Launcher".to_string(), |i| i.name.clone());
         let world = self.mods.world.clone().and_then(|path| {
             let (_, name) = self.mods.worlds.iter().find(|(p, _)| *p == path)?;
             Some((path, name.clone()))
@@ -1046,7 +1046,7 @@ impl Launcher {
             self.mods.asked = false;
         }
         self.mods.java = java;
-        // The instance moved to another Horizon (picked, or an update it follows): the versions
+        // The instance moved to another Ember Launcher (picked, or an update it follows): the versions
         // that fit change, so look for updates again.
         let plays = self
             .selected_instance()
@@ -1122,7 +1122,7 @@ impl Launcher {
         removed
     }
 
-    /// The palette's search (`glass_palette`): up to four of Horizon's registry mods for `text`,
+    /// The palette's search (`glass_palette`): up to four of Ember Launcher's registry mods for `text`,
     /// answered as [`Event::Palette`]. None for a Java instance, which takes Modrinth's files.
     pub(super) fn palette_mods(&mut self, text: &str, search: u64) {
         self.mods_load();
@@ -1160,7 +1160,7 @@ impl Launcher {
         }
         let header = page_header(
             "Mods",
-            "Mods and shader packs made for Horizon from its own reviewed registry, and \
+            "Mods and shader packs made for Ember Launcher from its own reviewed registry, and \
              resource packs from Modrinth. Each file is checked against its source's checksum \
              before it reaches your game folder.",
             &t,
@@ -1200,7 +1200,7 @@ impl Launcher {
         let java = self.mods.java_for(self.mods.kind).is_some();
         let source_note = (switches(self.mods.kind) && !java)
             .then(|| div().flex().child(self.mods_source_switch(cx)));
-        // The registry lists only what was made for Horizon: no "everything", and of the filters
+        // The registry lists only what was made for Ember Launcher: no "everything", and of the filters
         // only its categories.
         let registry = self.mods.source == SourceId::Horizon && !java;
         let filters = self.mods_filters(cx);
@@ -1243,7 +1243,7 @@ impl Launcher {
                 .child(section_title("Browse modpacks", "search", &t));
         }
         body = body.child(controls);
-        // Native mods from a GitHub link: Horizon instances, on the Mods tab.
+        // Native mods from a GitHub link: Ember Launcher instances, on the Mods tab.
         if self.mods.kind == PackKind::Mod && self.mods.java.is_none() {
             body = body.child(self.github_panel(cx));
         }
@@ -1679,11 +1679,11 @@ impl Launcher {
                     &t,
                 );
             } else if m.source == SourceId::Horizon {
-                tr("Nothing in Horizon's registry matches yet.")
+                tr("Nothing in Ember Launcher's registry matches yet.")
             } else if m.everything {
                 tr("Nothing found.")
             } else {
-                tr("Nothing found that runs in Horizon. Show everything lists the rest.")
+                tr("Nothing found that runs in Ember Launcher. Show everything lists the rest.")
             };
             return centered(line, &t);
         }
@@ -1827,7 +1827,7 @@ pub(super) struct AutoTarget {
     pub(super) instance: instances::Instance,
 }
 
-/// Updates the registry projects of `targets`: Horizon's own instances only, never a modpack's
+/// Updates the registry projects of `targets`: Ember Launcher's own instances only, never a modpack's
 /// profile, whose pack pins its mods. Returns what happened for the page's notice.
 pub(super) fn auto_update(targets: &[AutoTarget], enabled: bool) -> Vec<String> {
     let mut lines = Vec::new();
@@ -1847,7 +1847,7 @@ pub(super) fn auto_update(targets: &[AutoTarget], enabled: bool) -> Vec<String> 
     lines
 }
 
-/// Where a kind's tab searches first: Horizon's registry for mods and shader packs, Modrinth for
+/// Where a kind's tab searches first: Ember Launcher's registry for mods and shader packs, Modrinth for
 /// the rest.
 fn source_for(kind: PackKind) -> SourceId {
     match kind {
@@ -1857,13 +1857,13 @@ fn source_for(kind: PackKind) -> SourceId {
 }
 
 /// Whether a kind's tab picks its source: mods, modpacks, resource packs and data packs are on
-/// both Horizon's registry and Modrinth; Horizon's shader packs are on its registry only.
+/// both Ember Launcher's registry and Modrinth; Ember Launcher's shader packs are on its registry only.
 pub(super) fn switches(kind: PackKind) -> bool {
     kind != PackKind::Shader
 }
 
 impl Launcher {
-    /// The source switch: Modrinth or Horizon's registry, CurseForge shown as coming soon and not
+    /// The source switch: Modrinth or Ember Launcher's registry, CurseForge shown as coming soon and not
     /// clickable, like the Microsoft account's "Coming soon".
     fn mods_source_switch(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         let this = cx.entity().downgrade();

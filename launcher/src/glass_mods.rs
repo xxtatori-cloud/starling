@@ -5,13 +5,13 @@
 //! icon, name, line, summary, what it may do, downloads, and Install in or Remove from the
 //! instance).
 //!
-//! The mockup's tabs are its sources (Horizon, Modrinth, CurseForge soon); the launcher's page
+//! The mockup's tabs are its sources (Ember Launcher, Modrinth, CurseForge soon); the launcher's page
 //! is by kind (mods, modpacks, resource packs, shader packs, data packs), each with its sources,
-//! so the tabs are the kinds and the sources are a switch under the search: Horizon's registry
+//! so the tabs are the kinds and the sources are a switch under the search: Ember Launcher's registry
 //! or Modrinth, CurseForge beside them as coming soon, on the kinds both serve (`switches`):
-//! shader packs are Horizon's registry's only, and a Java
-//! instance's files always Modrinth's. Modrinth's Java mods are offered to a Horizon instance
-//! too, each marked Works, Partly or Doesn't run in Horizon. Not in the mockup, kept in its
+//! shader packs are Ember Launcher's registry's only, and a Java
+//! instance's files always Modrinth's. Modrinth's Java mods are offered to a Ember Launcher instance
+//! too, each marked Works, Partly or Doesn't run in Ember Launcher. Not in the mockup, kept in its
 //! patterns: Show everything, the filters, which instance or world installs go to (under the
 //! search); the
 //! project's page, its rating and why it runs or not (in the project's card); adding a native mod
@@ -33,10 +33,10 @@ impl Launcher {
         if registry && m.kind == PackKind::Mod && m.searched && m.text.text().is_empty() {
             // Results come in pages: only a last page gives the real count.
             if m.more {
-                return tr("Search Horizon mods").into();
+                return tr("Search Ember Launcher mods").into();
             }
             trf(
-                "Search {count} Horizon mods",
+                "Search {count} Ember Launcher mods",
                 &[("count", &m.results.len().to_string())],
             )
             .into()
@@ -53,7 +53,7 @@ impl Launcher {
         let t = self.theme;
         let instance = self
             .selected_instance()
-            .map_or_else(|| "Horizon".to_owned(), |i| i.name.clone());
+            .map_or_else(|| "Ember Launcher".to_owned(), |i| i.name.clone());
         let head = ui::page_head(
             tr("Mods"),
             trf(
@@ -211,7 +211,7 @@ impl Launcher {
         )
     }
 
-    /// The source switch (`switches`): Horizon's registry or Modrinth as small tabs, CurseForge
+    /// The source switch (`switches`): Ember Launcher's registry or Modrinth as small tabs, CurseForge
     /// after them as coming soon, shown, inert, never searched, as in the mockup.
     fn glass_source_switch(&mut self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
@@ -362,11 +362,11 @@ impl Launcher {
                     &[("query", m.text.text().trim())],
                 )
             } else if m.source == SourceId::Horizon {
-                tr("Nothing in Horizon's registry matches yet.").to_string()
+                tr("Nothing in Ember Launcher's registry matches yet.").to_string()
             } else if m.everything {
                 tr("Nothing found.").to_string()
             } else {
-                tr("Nothing found that runs in Horizon. Show everything lists the rest.")
+                tr("Nothing found that runs in Ember Launcher. Show everything lists the rest.")
                     .to_string()
             };
             return ui::text(14., FontWeight::NORMAL, 0.6)
@@ -692,7 +692,7 @@ impl Launcher {
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(tone)
                         .child(trf(
-                            "{support} in Horizon",
+                            "{support} in Ember Launcher",
                             &[("support", tr(support.label()))],
                         )),
                 )

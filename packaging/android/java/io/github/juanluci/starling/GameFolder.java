@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * The game folder as documents, which GameFolderProvider shows to Android's Files app. A document's
- * id is "starling" for the folder and "starling/<path>" for what is in it, so an id still works
+ * id is "ember" for the folder and "ember/<path>" for what is in it, so an id still works
  * after the folder moves to shared storage. Nothing here touches Android:
  * tests/test_android_game_folder.py runs it on a computer.
  *
@@ -25,7 +25,7 @@ import java.util.List;
  * names stay as they are.
  */
 final class GameFolder {
-    static final String ROOT = "starling";
+    static final String ROOT = "ember";
 
     /** android.rs PLAYER_FILES, which the test compares with this. */
     private static final List<String> PLAYER_FILES = Arrays.asList(
@@ -71,7 +71,7 @@ final class GameFolder {
     /**
      * The folder the game uses, as android.rs game_folder chooses it: `shared` (null when not
      * allowed), once the game has made it and moved the player's files there at a start, else
-     * the app's own files. This never makes the shared folder: the game renames an older Horizon
+     * the app's own files. This never makes the shared folder: the game renames an older Ember Launcher
      * folder to it only when it is missing.
      */
     static GameFolder choose(File own, String shared) {

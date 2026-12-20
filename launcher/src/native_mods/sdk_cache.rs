@@ -79,7 +79,7 @@ impl std::fmt::Display for Refusal {
                 &[("build", build)],
             ),
             Self::Unsigned { build, .. } => trf(
-                "The mod tools for {build} didn't pass Horizon's safety check, so nothing was installed and your game is untouched. Try again later; if it keeps happening, please report it.",
+                "The mod tools for {build} didn't pass Ember Launcher's safety check, so nothing was installed and your game is untouched. Try again later; if it keeps happening, please report it.",
                 &[("build", build)],
             ),
             Self::UpdateLauncher { build, what } => trf(

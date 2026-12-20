@@ -1,4 +1,4 @@
-//! Starling's performance test (the 0.8.1 test builds): which way of drawing runs fastest on the
+//! Ember Launcher's performance test (the 0.8.1 test builds): which way of drawing runs fastest on the
 //! player's phone, found while they play, and the average frame rate of each setup they play with.
 //!
 //! The guided test needs nothing from the player: it starts on its own in a test build (or from
@@ -293,7 +293,7 @@ pub(super) struct PerfLab {
     guided: Option<Guided>,
     /// The guided test's fastest way of drawing, when it beat the device's own.
     fastest: Option<(Choices, f64, f64)>,
-    /// This APK's version when it is a test build (Starling Preview), looked up once.
+    /// This APK's version when it is a test build (Ember Launcher), looked up once.
     test_build: Option<Option<String>>,
     /// Seconds of counted play, and when the setups were last sent.
     played: f64,
@@ -320,7 +320,7 @@ fn folder() -> PathBuf {
     horizon_client::logging::private_home().join("performance")
 }
 
-/// This APK's version where it is a test build: a Starling Preview, never a release, started with
+/// This APK's version where it is a test build: a Ember Launcher, never a release, started with
 /// `STARLING_PERF_TEST=1` (a line of `horizon-args.txt`). Only then does the guided test start on
 /// its own and reports go out. Every Preview started it, once per version, so again with each new
 /// development APK, and `REPORTS` is the Azure gateway, gone since 2026-11-14. A Calibrate button
@@ -328,7 +328,7 @@ fn folder() -> PathBuf {
 fn test_build() -> Option<String> {
     #[cfg(target_os = "android")]
     {
-        if std::env::var_os("STARLING_PERF_TEST").is_none_or(|on| on != "1") {
+        if std::env::var_os("EMBER_PERF_TEST").is_none_or(|on| on != "1") {
             return None;
         }
         crate::android::app_version()
@@ -355,12 +355,12 @@ fn send(report: Value) {
                 .set("Content-Type", "application/json")
                 .send_bytes(&body);
             match result {
-                Ok(_) => log::info!("Starling: performance report sent ({} bytes)", body.len()),
-                Err(e) => log::warn!("Starling: performance report not sent: {e}"),
+                Ok(_) => log::info!("Ember Launcher: performance report sent ({} bytes)", body.len()),
+                Err(e) => log::warn!("Ember Launcher: performance report not sent: {e}"),
             }
         });
     if let Err(e) = spawned {
-        log::warn!("Starling: performance report: {e}");
+        log::warn!("Ember Launcher: performance report: {e}");
     }
 }
 
@@ -393,7 +393,7 @@ impl PerfLab {
         if let Err(e) =
             std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(dir.join(CHOICES), text))
         {
-            log::warn!("Starling: performance test: {e}");
+            log::warn!("Ember Launcher: performance test: {e}");
         }
     }
 

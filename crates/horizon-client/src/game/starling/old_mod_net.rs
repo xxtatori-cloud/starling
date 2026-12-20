@@ -1,7 +1,7 @@
 //! Starling: the old mod messages, for the website's mods made for them (ayynoxs_map_pack,
 //! elytratrails). A native mod's server half and its client half send each other bytes on
 //! `mod_id:name` channels, all on one custom payload channel (`horizon_protocol::mod_net`), as
-//! Horizon had them before the fork's declared payloads (payload_transport.rs), which a mod made
+//! Ember Launcher had them before the fork's declared payloads (payload_transport.rs), which a mod made
 //! for the old API never declares. Messages wait here: what a guest sent reaches
 //! `native_net_from_client` (native_compat.rs) when the host's tick runs the queue, and what a mod
 //! sends a player leaves at the tick's end, from whichever hook sent it.
@@ -107,13 +107,13 @@ impl Game<'_> {
     pub(super) fn remote_old_mod_net(&mut self, data: &[u8]) {
         match mod_net::decode(data) {
             Ok(m) => self.native_net_from_server(&m.channel, &m.data),
-            Err(e) => log::debug!("Horizon: a bad mod message: {e}"),
+            Err(e) => log::debug!("Ember Launcher: a bad mod message: {e}"),
         }
     }
 
     /// Sends `data` on `channel` (`mod_id:name`, at most 30 000 bytes, at most 32 a player a
     /// tick) to `player`'s client, at the tick's end. Ok means accepted: a player who left or
-    /// isn't on a Horizon client doesn't get it.
+    /// isn't on a Ember Launcher client doesn't get it.
     pub(super) fn old_net_send_to_player(
         &mut self,
         player: u128,

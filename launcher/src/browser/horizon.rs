@@ -1,4 +1,4 @@
-//! Horizon's own registry (docs/modding/src/reference/registry-index.md): mods, modpacks and resource packs made for
+//! Ember Launcher's own registry (docs/modding/src/reference/registry-index.md): mods, modpacks and resource packs made for
 //! Horizon, reviewed as pull requests in horizon-rust/horizon-mods. One file lists them all,
 //! `index.json`; every download is checked against it before it reaches the game folder
 //! (`horizon_mod_package::index::check_file`: size, SHA-256, the author's signature, the file's own
@@ -289,13 +289,13 @@ fn tags_of(index: &Index, kind: Kind) -> Vec<String> {
 /// Where the registry's mod policy is: who owns and answers for a project, takedowns.
 pub const POLICY: &str = "https://playhorizon.dev/mods/policy";
 
-/// Whether the Horizon project made `p` (the mod policy's "Official": author Horizon, source in
+/// Whether the Ember Launcher project made `p` (the mod policy's "Official": author Ember Launcher, source in
 /// the horizon-rust organisation).
 pub fn official(p: &index::Project) -> bool {
-    p.authors == ["Horizon"] && p.source.starts_with("https://github.com/horizon-rust/")
+    p.authors == ["Ember Launcher"] && p.source.starts_with("https://github.com/horizon-rust/")
 }
 
-/// Whether the registry's project `id` is Horizon's own ([`official`]), by the index already read
+/// Whether the registry's project `id` is Ember Launcher's own ([`official`]), by the index already read
 /// (never the network); false when none was read.
 pub fn is_official(id: &str) -> bool {
     official_in(known_index().as_deref(), id)
@@ -307,7 +307,7 @@ fn official_in(index: Option<&Index>, id: &str) -> bool {
 
 /// What the player reads about a registry project before installing it: who made it, whether its
 /// files are signed, and for a mod what it may do, in the game's words (Options > Mods). A native
-/// mod says it runs with the player's rights, and how it fits the Horizon `instance` plays.
+/// mod says it runs with the player's rights, and how it fits the Ember Launcher `instance` plays.
 pub fn trust_and_capabilities(
     id: &str,
     instance: Option<&crate::instances::Instance>,
@@ -319,10 +319,10 @@ pub fn trust_and_capabilities(
         return Vec::new();
     };
     let mut lines = vec![if official(p) {
-        "Made by Horizon".to_owned()
+        "Made by Ember Launcher".to_owned()
     } else {
         format!(
-            "Made by {}. Not made or endorsed by the Horizon project ({POLICY})",
+            "Made by {}. Not made or endorsed by the Ember Launcher project ({POLICY})",
             p.authors.join(", ")
         )
     }];
@@ -341,7 +341,7 @@ pub fn trust_and_capabilities(
                     .and_then(|i| crate::native_fit::line(i, pin))
                     .unwrap_or_else(|| {
                         format!(
-                            "Built by the launcher on Horizon {}",
+                            "Built by the launcher on Ember Launcher {}",
                             &pin[..pin.len().min(7)]
                         )
                     }),
@@ -538,10 +538,10 @@ impl Source for Registry {
         let index = index()?;
         let p = index
             .project(id)
-            .ok_or_else(|| format!("{id} isn't in Horizon's registry."))?;
+            .ok_or_else(|| format!("{id} isn't in Ember Launcher's registry."))?;
         project_of(p).ok_or_else(|| {
             format!(
-                "{} is a {} in Horizon's registry: this launcher can't install those yet.",
+                "{} is a {} in Ember Launcher's registry: this launcher can't install those yet.",
                 p.name,
                 p.kind.name()
             )
@@ -552,14 +552,14 @@ impl Source for Registry {
         let index = index()?;
         let p = index
             .project(&project.id)
-            .ok_or_else(|| format!("{} isn't in Horizon's registry.", project.title))?;
+            .ok_or_else(|| format!("{} isn't in Ember Launcher's registry.", project.title))?;
         Ok(p.versions
             .iter()
             .map(|v| version_of(&index, p, v))
             .collect())
     }
 
-    /// Only categories and tags: every registry file is for Horizon on the version it plays. The
+    /// Only categories and tags: every registry file is for Ember Launcher on the version it plays. The
     /// tags come from the index the search already read (never the network).
     fn tags(&self, kind: Kind) -> Result<super::details::Tags, String> {
         Ok(super::details::Tags {
@@ -580,7 +580,7 @@ impl Source for Registry {
         let index = index()?;
         let p = index
             .project(&project.id)
-            .ok_or_else(|| format!("{} isn't in Horizon's registry.", project.title))?;
+            .ok_or_else(|| format!("{} isn't in Ember Launcher's registry.", project.title))?;
         let newest = p.versions.first();
         let mut body = p.description.clone();
         if let Some(v) = newest.filter(|v| !v.capabilities.is_empty()) {
@@ -731,7 +731,7 @@ fn install_from(
 ) -> Result<Vec<installed::Entry>, String> {
     let p = index
         .project(&project.id)
-        .ok_or_else(|| format!("{} isn't in Horizon's registry.", project.title))?;
+        .ok_or_else(|| format!("{} isn't in Ember Launcher's registry.", project.title))?;
     let v = newest(index, p)?;
     install_version(index, local, p, v, home, progress).map(|e| vec![e])
 }
@@ -757,7 +757,7 @@ fn fetch_datapack_from(
     let p = index
         .project(&project.id)
         .filter(|p| p.kind == index::Kind::DataPack)
-        .ok_or_else(|| format!("{} isn't a data pack in Horizon's registry.", project.title))?;
+        .ok_or_else(|| format!("{} isn't a data pack in Ember Launcher's registry.", project.title))?;
     let v = newest(index, p)?;
     let file = &version_of(index, p, v).files[0];
     let path = fetch(file, folder, local, progress)?;
@@ -878,7 +878,7 @@ fn install_version_guarded(
     let checked = index::check_file(index, p, v, &path).and_then(|trust| {
         // Only Rust and TOML sources, for the mod the index names: nothing in it runs here.
         match native {
-            // Either format: Horizon's flat package or the registry's `.hnmod` bundle (Starling).
+            // Either format: Ember Launcher's flat package or the registry's `.hnmod` bundle (Ember Launcher).
             true => index::native::Any::read(&path).and_then(|b| match b.id() == p.id {
                 true => Ok(trust),
                 false => Err(format!("it is {}, not {}", b.id(), p.id)),

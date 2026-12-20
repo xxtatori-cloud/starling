@@ -259,7 +259,7 @@ fn the_post_exit_command_runs_with_the_instance_variables() {
         .success());
     let written = std::fs::read_to_string(dir.join("after.txt")).unwrap();
     assert_eq!(written.trim(), "My Pack my-pack java 1");
-    // A Horizon instance has no Java.
+    // A Ember Launcher instance has no Java.
     assert!(!instance_vars("H", "horizon", &dir, None)
         .iter()
         .any(|(k, _)| *k == "INST_JAVA"));

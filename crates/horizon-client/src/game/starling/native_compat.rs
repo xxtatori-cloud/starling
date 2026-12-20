@@ -1,10 +1,10 @@
-//! Starling: the native hooks and helpers of Horizon before it split them by area
-//! (`game/native_hooks.rs`, Starling 0.8.0's), kept beside the new ones so that the mods made for
-//! them still build and run: Horizon's native mod registry is full of them. Each old hook is
+//! Starling: the native hooks and helpers of Ember Launcher before it split them by area
+//! (`game/native_hooks.rs`, Ember Launcher 0.8.0's), kept beside the new ones so that the mods made for
+//! them still build and run: Ember Launcher's native mod registry is full of them. Each old hook is
 //! called where its successor is (the HUD after `render_gui_post`, the frame after
 //! `render_frame_pre`, keys with the native panel's, the wheel before the hotbar's), the old
 //! helpers lead to the new ones, and the old Options > Mods rows (`native_mods`,
-//! `native_settings`) are shown on Horizon's page. native_mod_adapt.py points a mod's old targets
+//! `native_settings`) are shown on Ember Launcher's page. native_mod_adapt.py points a mod's old targets
 //! here; the old types are in `horizon_client::starling_mod_api`.
 //!
 //! Hook bodies have no `cfg` and no macros: horizon-mixins refuses a target with either.
@@ -57,13 +57,13 @@ use std::{collections::HashMap, fs, path::Path};
 #[allow(unused_imports)]
 use winit::keyboard::KeyCode;
 
-/// The key an old mod's button `j` has as a setting on Horizon's page.
+/// The key an old mod's button `j` has as a setting on Ember Launcher's page.
 const OLD_BUTTON: &str = "starling.old-button.";
 
-/// The old hooks. Each does nothing in Starling.
+/// The old hooks. Each does nothing in Ember Launcher.
 impl Game<'_> {
     /// A real window key event after handling, including repeats and consumed shortcuts, as the
-    /// window gave it (Horizon's `input_key` names the key now). Modifier bits use the screen
+    /// window gave it (Ember Launcher's `input_key` names the key now). Modifier bits use the screen
     /// hooks' GLFW encoding. Not cancellable.
     pub(in crate::game) fn native_input_key_old(
         &mut self,
@@ -90,24 +90,24 @@ impl Game<'_> {
     ) {
         let _ = (stack, pos, state);
     }
-    /// Once a frame, in a world or not, after Horizon's extras.
+    /// Once a frame, in a world or not, after Ember Launcher's extras.
     pub(in crate::game) fn native_frame(&mut self, elapsed: Duration) {
         let _ = elapsed;
     }
-    /// `durability_loss` as the mods made for Horizon's API call it: the player wears the item (the
+    /// `durability_loss` as the mods made for Ember Launcher's API call it: the player wears the item (the
     /// fork's unbreaking roll takes the wearer now). Only mods call it.
     #[allow(dead_code)]
     pub(in crate::game) fn durability_loss_old(&mut self, stack: &ItemStack, amount: u32) -> u32 {
         self.durability_loss(stack, amount, super::durability::Wearer::Player)
     }
-    /// A key for the main-hand stack (`destroyingItem`): its item and components, as Horizon's
+    /// A key for the main-hand stack (`destroyingItem`): its item and components, as Ember Launcher's
     /// `main_hand_key` gave it (the fork's gives the stack). Only mods call it.
     #[allow(dead_code)]
     pub(in crate::game) fn main_hand_key_old(&self) -> String {
         self.main_hand_key()
             .map_or(String::new(), |s| format!("{} {:?}", s.item, s.extra))
     }
-    /// Local player movement input, after reading it and before applying it, as Horizon's hook had it:
+    /// Local player movement input, after reading it and before applying it, as Ember Launcher's hook had it:
     /// the axes and the jump and sneak keys, which the mod may change. The fork's
     /// `native_movement_input` takes one `MovementInputCall` now.
     pub(in crate::game) fn native_movement_input_old(
@@ -119,7 +119,7 @@ impl Game<'_> {
     ) {
         let _ = (forward, strafe, jump, sneak);
     }
-    /// `native_movement_input_old` over the keys, as Horizon applied it: a changed axis sets its keys
+    /// `native_movement_input_old` over the keys, as Ember Launcher applied it: a changed axis sets its keys
     /// and the analog vector (the fork's `mod_movement_keys` does the same for its own hook after it).
     pub(in crate::game) fn old_movement_keys(
         &self,
@@ -148,7 +148,7 @@ impl Game<'_> {
     pub(in crate::game) fn native_hud(&mut self, batch: &mut HudBatch, corners: &mut Corners) {
         let _ = (batch, corners);
     }
-    /// Before one of the HUD's layers, as `native_gui_layer_pre` is, with the game to change: Horizon's
+    /// Before one of the HUD's layers, as `native_gui_layer_pre` is, with the game to change: Ember Launcher's
     /// had `&mut self`, the split's has `&self`. Set `canceled` to hide the layer.
     pub(in crate::game) fn native_gui_layer_pre_old(
         &mut self,
@@ -180,7 +180,7 @@ impl Game<'_> {
     pub(in crate::game) fn native_commands(&mut self, commands: &mut Vec<&'static str>) {
         let _ = commands;
     }
-    /// A player breaks the block `state` at `pos`, once the game allowed it (after Horizon's
+    /// A player breaks the block `state` at `pos`, once the game allowed it (after Ember Launcher's
     /// `break_block`): set `canceled` to keep the block. Server-side, for every player of the
     /// world (the helpers read the acting one).
     pub(in crate::game) fn native_destroy_block(
@@ -192,7 +192,7 @@ impl Game<'_> {
         let _ = (pos, state, canceled);
     }
     /// A player right-clicks the entity `entity` of type `kind` with `self.hand`, holding `stack`
-    /// (after Horizon's `entity_interact`): set `claimed` to take the click.
+    /// (after Ember Launcher's `entity_interact`): set `claimed` to take the click.
     pub(in crate::game) fn native_interact_entity(
         &mut self,
         entity: i32,
@@ -203,7 +203,7 @@ impl Game<'_> {
         let _ = (entity, kind, stack, claimed);
     }
     /// A player right clicks the block at `pos` with `self.hand`, `face` the face clicked, before
-    /// Horizon's `right_click_block` (the old one's name, which it took with other parameters):
+    /// Ember Launcher's `right_click_block` (the old one's name, which it took with other parameters):
     /// set `canceled` to stop the click.
     pub(in crate::game) fn native_right_click_block_old(
         &mut self,
@@ -215,7 +215,7 @@ impl Game<'_> {
     }
     /// A player uses `stack` with `self.hand` on the block at `pos`, `face` the face clicked
     /// (`[0, 1, 0]` is the top), once the block itself let the click through: where
-    /// `ItemStack.useOn` starts, before Horizon's hooks there (the old one's name is Horizon's
+    /// `ItemStack.useOn` starts, before Ember Launcher's hooks there (the old one's name is Ember Launcher's
     /// `BlockBehaviour.useItemOn` now). Set `claimed` to take the use.
     pub(in crate::game) fn native_use_item_on_old(
         &mut self,
@@ -227,12 +227,12 @@ impl Game<'_> {
         let _ = (stack, pos, face, claimed);
     }
     /// A player uses `stack` (right click) with `self.hand` in the air or where nothing took the
-    /// click: set `claimed` to take the use (Horizon's `use_item` takes a call now).
+    /// click: set `claimed` to take the use (Ember Launcher's `use_item` takes a call now).
     pub(in crate::game) fn native_use_item_old(&mut self, stack: &ItemStack, claimed: &mut bool) {
         let _ = (stack, claimed);
     }
     /// A play packet from the server reached the window's game, decoded, just before the game
-    /// handles it: Horizon's `native_client_packet`, whose split successor shows only the
+    /// handles it: Ember Launcher's `native_client_packet`, whose split successor shows only the
     /// packet's id and a custom payload. Read-only.
     pub(in crate::game) fn native_client_packet_old(
         &mut self,
@@ -241,7 +241,7 @@ impl Game<'_> {
         let _ = packet;
     }
     /// After a successful authoritative server level tick pass of `dimension`
-    /// (`minecraft:overworld`); Horizon's `level_tick_post` names the level by a handle now.
+    /// (`minecraft:overworld`); Ember Launcher's `level_tick_post` names the level by a handle now.
     pub(in crate::game) fn native_level_tick_post_old(&mut self, dimension: &str) {
         let _ = dimension;
     }
@@ -363,7 +363,7 @@ fn old_server_player(g: &Guest, permission: u8) -> NativeServerPlayer {
     .into()
 }
 
-/// The command line being run, for the old `native_perform_command`: Horizon's typed commands no
+/// The command line being run, for the old `native_perform_command`: Ember Launcher's typed commands no
 /// longer pass it on, so it is kept where a line comes in (`set_command_line`).
 static COMMAND_LINE: Mutex<String> = Mutex::new(String::new());
 
@@ -377,7 +377,7 @@ pub(in crate::game) fn set_command_line(line: &str) {
 /// The old level hooks.
 impl GameLevel<'_> {
     /// A piston at `piston` is about to move `push` and break `destroy` in `direction` (after
-    /// Horizon's `piston_pre`): set `canceled` to stop it.
+    /// Ember Launcher's `piston_pre`): set `canceled` to stop it.
     pub(in crate::game) fn native_piston_move(
         &self,
         dimension: LevelDimension,
@@ -393,7 +393,7 @@ impl GameLevel<'_> {
 
 /// Where the old hooks are called from.
 impl Game<'_> {
-    /// A mouse button while playing, for `native_key` (Horizon's extras pass it on).
+    /// A mouse button while playing, for `native_key` (Ember Launcher's extras pass it on).
     pub(in crate::game) fn native_mouse_event(&mut self, button: MouseButton, pressed: bool) {
         let name = horizon_client::keybinds::mouse_name(button);
         self.native_key(&name, pressed);
@@ -404,7 +404,7 @@ impl Game<'_> {
         self.native_wheel(steps, &mut claimed);
         claimed
     }
-    /// Options > Mods' rows for the mods made for the old hooks (`native_mods`), after Horizon's
+    /// Options > Mods' rows for the mods made for the old hooks (`native_mods`), after Ember Launcher's
     /// (`list_native_mods`): their keys, and their buttons as settings (`old_native_settings`).
     pub(in crate::game) fn list_old_native_mods(&mut self) {
         let mut mods = Vec::new();
@@ -440,7 +440,7 @@ impl Game<'_> {
             });
         }
     }
-    /// An old mod's buttons as settings on Horizon's page: a label ending `: ON` or `: OFF` (the
+    /// An old mod's buttons as settings on Ember Launcher's page: a label ending `: ON` or `: OFF` (the
     /// usual `Shown: ON`) as a switch, any other `label: value` as that label and value, and a
     /// click on either as the old click (`old_native_setting_event`).
     fn old_native_settings(&mut self, mod_id: &str) -> Vec<NativeSetting> {
@@ -495,7 +495,7 @@ impl Game<'_> {
     }
 }
 
-/// An old mod's button `j`, labelled `label`, as a setting of Horizon's page.
+/// An old mod's button `j`, labelled `label`, as a setting of Ember Launcher's page.
 fn old_button(j: usize, label: String) -> NativeSetting {
     let (name, value) = match label.rsplit_once(": ") {
         Some((name, value)) => (name.to_owned(), value.to_owned()),
@@ -520,12 +520,12 @@ fn old_button(j: usize, label: String) -> NativeSetting {
 /// The old helpers, by their old names and shapes, on the new ones. Only mods call them.
 #[allow(dead_code)]
 impl Game<'_> {
-    /// The width of `text` in GUI pixels, as `native_text` draws it (`Font.width`); Horizon's
+    /// The width of `text` in GUI pixels, as `native_text` draws it (`Font.width`); Ember Launcher's
     /// `native_text_width` takes the batch it draws on first now.
     pub(in crate::game) fn native_text_width_old(&self, text: &str) -> f32 {
         HudBatch::text_width(&self.gui.atlas, text)
     }
-    /// The most recently extracted world frame's camera (Horizon's `native_camera`, the split's
+    /// The most recently extracted world frame's camera (Ember Launcher's `native_camera`, the split's
     /// `camera`): during the GUI the current frame's, bob, spin and FOV included.
     pub(in crate::game) fn native_camera(&self) -> Option<::mod_api::Camera> {
         self.camera()
@@ -546,12 +546,12 @@ impl Game<'_> {
     pub(in crate::game) fn native_is_key_down(&self, key: KeyCode) -> bool {
         self.physical_keys.contains(&key)
     }
-    /// The text of language key `key`, or `fallback` when the language has none: Horizon's
+    /// The text of language key `key`, or `fallback` when the language has none: Ember Launcher's
     /// `Game::translate`, which takes only the key now and answers `None`.
     pub(in crate::game) fn translate_or(&self, key: &str, fallback: &str) -> String {
         horizon_client::lang::get_or(key, fallback)
     }
-    /// `AbstractContainerMenu.clicked` on the open menu: Horizon's `Game::menu_click`, which the
+    /// `AbstractContainerMenu.clicked` on the open menu: Ember Launcher's `Game::menu_click`, which the
     /// split calls `click_open_inventory` (its own `menu_click` takes a menu reference now).
     pub(in crate::game) fn menu_click_old(
         &mut self,
@@ -561,12 +561,12 @@ impl Game<'_> {
     ) -> bool {
         self.click_open_inventory(slot, button, input)
     }
-    /// The inventory screen's slot of menu `menu`'s slot `slot`: Horizon's `Game::menu_slot`,
+    /// The inventory screen's slot of menu `menu`'s slot `slot`: Ember Launcher's `Game::menu_slot`,
     /// the split's `inventory_screen_slot`.
     pub(in crate::game) fn menu_slot_old(menu: &str, slot: i32) -> Option<usize> {
         Self::inventory_screen_slot(menu, slot)
     }
-    /// Draws GUI sprite `name`'s `src` part into `dst`, untinted: Horizon's `native_sprite`
+    /// Draws GUI sprite `name`'s `src` part into `dst`, untinted: Ember Launcher's `native_sprite`
     /// before it took a tint. False when the sprite isn't in the atlas.
     pub(in crate::game) fn native_sprite_old(
         &self,
@@ -578,7 +578,7 @@ impl Game<'_> {
         self.native_sprite(batch, name, src, dst, None)
     }
     /// Plays sound event `sound` for this player only, at `at`, after `delay` ticks (0 to 1200):
-    /// false, with nothing played, on a server or for a value out of range. Horizon's
+    /// false, with nothing played, on a server or for a value out of range. Ember Launcher's
     /// `native_play_local_sound` (API 83), which the split left out.
     pub(in crate::game) fn native_play_local_sound(
         &mut self,
@@ -683,7 +683,7 @@ impl Game<'_> {
         let items = self.api_stacks(items);
         self.panel_items(mod_id, items);
     }
-    /// The recipes mod `mod_id`'s panel shows, as Horizon's `native_panel_recipes` took them before
+    /// The recipes mod `mod_id`'s panel shows, as Ember Launcher's `native_panel_recipes` took them before
     /// a result could have a chance and a recipe fluids: stacks by item id, each result alone in
     /// its slot. An item the game doesn't know is left out.
     pub(in crate::game) fn native_panel_recipes_old(
@@ -738,7 +738,7 @@ impl Game<'_> {
         self.max_stack_size(self.item_key(&id)?)
     }
     /// The players on this server, in the order they joined, as the old helper listed them
-    /// (Horizon's `native_server_players` gives handles now). Empty on a client and in a world
+    /// (Ember Launcher's `native_server_players` gives handles now). Empty on a client and in a world
     /// nobody else can join.
     pub(in crate::game) fn native_server_players_old(&self) -> Vec<NativeServerPlayer> {
         let Some(host) = &self.lan else {
@@ -921,7 +921,7 @@ impl Game<'_> {
     pub(in crate::game) fn native_claim_items(&mut self, mod_id: &str, ids: &[String]) {
         self.claim_items(mod_id, ids);
     }
-    /// The tab list's players, each with the skin this client draws for them (Horizon's
+    /// The tab list's players, each with the skin this client draws for them (Ember Launcher's
     /// `native_client_profiles`): empty off a server and in a server's own game.
     pub(in crate::game) fn native_client_profiles(&mut self) -> Vec<NativeClientProfile> {
         if !self.native_window() {
@@ -939,7 +939,7 @@ impl Game<'_> {
             })
             .collect()
     }
-    /// The health HUD's state (Horizon's `native_health_hud_state`), for a mod answering
+    /// The health HUD's state (Ember Launcher's `native_health_hud_state`), for a mod answering
     /// `native_health_hud`: `layout` draws its rows and moves their frame state on (the hearts'
     /// blink, the bubble pop), so call it at most once a frame.
     pub(in crate::game) fn native_health_hud_state(
@@ -948,7 +948,7 @@ impl Game<'_> {
         &mut self.health_hud
     }
     /// Where the next row above the hotbar would go, in GUI pixels up from the view's bottom: the
-    /// larger of `Hud.leftHeight` and `rightHeight`, which Horizon's health HUD kept until 26.3's.
+    /// larger of `Hud.leftHeight` and `rightHeight`, which Ember Launcher's health HUD kept until 26.3's.
     /// The status rows' top as the HUD keeps room for them, 39 (the first row's) without rows.
     pub(in crate::game) fn status_rows_height_old(&self) -> i32 {
         let room = &self.ui.room;
@@ -961,7 +961,7 @@ impl Game<'_> {
     }
 }
 
-/// A recipe the panel shows as Horizon's API had it before results could have a chance and recipes
+/// A recipe the panel shows as Ember Launcher's API had it before results could have a chance and recipes
 /// fluids (`native_panel_recipes_old`): stacks by item id, one per result. Only mods build one.
 #[allow(dead_code)]
 #[derive(Clone, Debug, PartialEq)]
@@ -975,7 +975,7 @@ pub(crate) struct NativeRecipeViewOld {
     pub(crate) action: Option<bool>,
 }
 
-/// A player of the tab list as Horizon's `native_client_profiles` gives one.
+/// A player of the tab list as Ember Launcher's `native_client_profiles` gives one.
 #[allow(dead_code)]
 #[derive(Clone, Debug, Default)]
 pub(in crate::game) struct NativeClientProfile {

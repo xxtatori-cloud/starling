@@ -10,7 +10,7 @@ import org.json.JSONObject;
 /** Persist each attempt before native loading; offer recovery once per interrupted attempt. */
 final class StartupRecovery {
     static final String RECOVERY = "io.github.juanluci.starling.INTERRUPTED_START";
-    private static File marker(Context context) { return new File(context.getFilesDir(), "starling-starting"); }
+    private static File marker(Context context) { return new File(context.getFilesDir(), "ember-starting"); }
     static void begin(Context context) {
         try { new FileOutputStream(marker(context)).close(); }
         catch (java.io.IOException error) { android.util.Log.w("starling", "Cannot record startup", error); }

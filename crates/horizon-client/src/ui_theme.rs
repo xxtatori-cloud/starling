@@ -1,9 +1,9 @@
 //! The design system's widgets drawn in the game: palette, type scale, radii,
 //! control sizes and fonts from `menu_style`, given at startup (in the official
 //! game `crates/horizon-theme`, `docs/design-system.md`). Every menu is vanilla's (`ui`); what is left
-//! here draws Horizon's own overlays that vanilla has no screen for: the
+//! here draws Ember Launcher's own overlays that vanilla has no screen for: the
 //! on-screen keyboard a controller types with (`osk`), the Stats overlay, and
-//! Starling's touch controls, imports and loading failure (the game binary's
+//! Ember Launcher's touch controls, imports and loading failure (the game binary's
 //! `touch.rs`, `imports.rs`, `files_offer.rs`), plus the `horizon.txt`
 //! preferences.
 //!
@@ -82,7 +82,7 @@ pub mod color {
     pub fn on_accent() -> u32 {
         hex(p().on_accent, 255)
     }
-    // Starling's overlays (touch controls, imports, setup) take these as constants.
+    // Ember Launcher's overlays (touch controls, imports, setup) take these as constants.
     pub const MUTED: u32 = hex(P.ink_soft, 255);
     pub const ACCENT: u32 = hex(P.accent, 255);
     pub const ON_ACCENT: u32 = hex(P.on_accent, 255);
@@ -738,11 +738,11 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
     let small = (size * 0.25).clamp(micro(), 18.0);
     let block = size * 1.45 + small * 0.6 + small * 1.5;
     let top = (ui.h - block) / 2.0;
-    // Starling's name on its own app (Android), Horizon's everywhere else.
+    // Ember Launcher's name on its own app (Android), Ember Launcher's everywhere else.
     let (name, tagline) = if cfg!(target_os = "android") {
-        ("Starling", "Minecraft on Android, in Rust")
+        ("Ember Launcher", "Minecraft on Android, in Rust")
     } else {
-        ("Horizon", "Rust based minecraft client")
+        ("Ember Launcher", "Rust based minecraft client")
     };
     ui.text_centered(Face::Semibold, size, ui.w / 2.0, top, BOOT_TEXT, name);
     ui.text_centered(
@@ -837,7 +837,7 @@ mod tests {
             },
         );
         let mut ui = Ui::new(&atlas, &mut first, (-1., -1.));
-        ui.text(Face::Regular, 16., 10., 10., color::text(), "Starling");
+        ui.text(Face::Regular, 16., 10., 10., color::text(), "Ember Launcher");
         ui.finish();
         let before = first.patches.clone();
         let mut second = HudBatch::new(
@@ -884,7 +884,7 @@ mod tests {
             },
         );
         let mut ui = Ui::new(&atlas, &mut third, (-1., -1.));
-        ui.text(Face::Regular, 16., 10., 10., color::text(), "Starling");
+        ui.text(Face::Regular, 16., 10., 10., color::text(), "Ember Launcher");
         ui.finish();
         assert!(third.patches.is_empty());
     }
@@ -968,7 +968,7 @@ mod tests {
         );
         assert!(((min + max) / 2.0 - batch.width / 2.0).abs() < 1.0);
 
-        let long = "[12:34:56] [Render thread/INFO]: Horizon: resources loaded in 1.0s; 1240 block states, 1500 items, 62 biomes; 8 worker threads".to_owned();
+        let long = "[12:34:56] [Render thread/INFO]: Ember Launcher: resources loaded in 1.0s; 1240 block states, 1500 items, 62 biomes; 8 worker threads".to_owned();
         let mut batch = HudBatch::scratch([1280, 720]);
         draw_boot_log(&atlas, &mut batch, &[long]);
         let (min, max) = batch

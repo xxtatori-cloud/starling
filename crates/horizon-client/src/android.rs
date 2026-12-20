@@ -1,4 +1,4 @@
-//! Android hooks of the game (Starling): what `game` reaches through `crate::android::`, and the
+//! Android hooks of the game (Ember Launcher): what `game` reaches through `crate::android::`, and the
 //! process's start-up on a NativeActivity.
 //!
 //! The cdylib (horizon-android, `android_lib.rs`) is only the entry points Android and the JVM look
@@ -18,7 +18,7 @@ use winit::platform::android::activity::AndroidApp;
 
 static APP: OnceLock<AndroidApp> = OnceLock::new();
 static ARGS: OnceLock<Vec<String>> = OnceLock::new();
-/// Shared storage's Starling folder, when the player allowed the app to use it.
+/// Shared storage's Ember Launcher folder, when the player allowed the app to use it.
 static SHARED_FOLDER: OnceLock<PathBuf> = OnceLock::new();
 
 /// `StarlingActivity.onStorage`, called on the UI thread before the game's thread starts.
@@ -64,7 +64,7 @@ pub unsafe fn on_create(
     }
     type OnCreate = unsafe extern "C" fn(*mut std::ffi::c_void, *mut std::ffi::c_void, usize);
     let own: OnCreate = ANativeActivity_onCreate;
-    if let Some(path) = std::env::var_os("STARLING_GAME_LIBRARY") {
+    if let Some(path) = std::env::var_os("EMBER_GAME_LIBRARY") {
         use std::os::unix::ffi::OsStrExt;
         let path = std::ffi::CString::new(path.as_bytes()).unwrap_or_default();
         // SAFETY: NUL-terminated names; RTLD_NOW (2). The symbol is android-activity's entry
@@ -238,12 +238,12 @@ fn load_custom_driver() -> Vec<(log::Level, String)> {
         return notes;
     };
     let Some(api) = device_api() else {
-        warn("Horizon: cannot ask Android's API level; the system GPU driver plays".into());
+        warn("Ember Launcher: cannot ask Android's API level; the system GPU driver plays".into());
         return notes;
     };
     if !crate::gpu_drivers::compatible(&driver.meta, api) {
         warn(format!(
-            "Horizon: the {} driver needs Android {} (this phone: {api}); the system GPU driver plays",
+            "Ember Launcher: the {} driver needs Android {} (this phone: {api}); the system GPU driver plays",
             driver.label(),
             driver.meta.min_api,
         ));
@@ -251,14 +251,14 @@ fn load_custom_driver() -> Vec<(log::Level, String)> {
     }
     if !crate::gpu_drivers::note_start() {
         if let Some(notice) = crate::gpu_drivers::take_notice() {
-            warn(format!("Horizon: {notice}"));
+            warn(format!("Ember Launcher: {notice}"));
         }
         return notes;
     }
     // SAFETY: NUL-terminated names; RTLD_NOW (2), RTLD_LOCAL (0).
     let adrenotools = unsafe { dlopen(c"libadrenotools.so".as_ptr(), 2) };
     if adrenotools.is_null() {
-        warn("Horizon: libadrenotools is missing; the system GPU driver plays".into());
+        warn("Ember Launcher: libadrenotools is missing; the system GPU driver plays".into());
         return notes;
     }
     type OpenLibVulkan = unsafe extern "C" fn(
@@ -275,7 +275,7 @@ fn load_custom_driver() -> Vec<(log::Level, String)> {
     let open = unsafe {
         let open = dlsym(adrenotools, c"adrenotools_open_libvulkan".as_ptr());
         if open.is_null() {
-            warn("Horizon: libadrenotools has no driver hook; the system GPU driver plays".into());
+            warn("Ember Launcher: libadrenotools has no driver hook; the system GPU driver plays".into());
             return notes;
         }
         std::mem::transmute::<*mut std::ffi::c_void, OpenLibVulkan>(open)
@@ -285,7 +285,7 @@ fn load_custom_driver() -> Vec<(log::Level, String)> {
         cstring_dir(&driver.dir()),
         std::ffi::CString::new(driver.meta.library_name.as_str()).ok(),
     ) else {
-        warn("Horizon: the GPU driver's folders are unusable; the system GPU driver plays".into());
+        warn("Ember Launcher: the GPU driver's folders are unusable; the system GPU driver plays".into());
         return notes;
     };
     let redirect_dir = driver.dir().join(crate::gpu_drivers::REDIRECT);
@@ -293,7 +293,7 @@ fn load_custom_driver() -> Vec<(log::Level, String)> {
         .ok()
         .and(cstring_dir(&redirect_dir))
     else {
-        warn("Horizon: the GPU driver's folders are unusable; the system GPU driver plays".into());
+        warn("Ember Launcher: the GPU driver's folders are unusable; the system GPU driver plays".into());
         return notes;
     };
     // SAFETY: NUL-terminated directories (each ends in `/`, as adrenotools requires) and
@@ -313,7 +313,7 @@ fn load_custom_driver() -> Vec<(log::Level, String)> {
     };
     if handle.is_null() {
         warn(format!(
-            "Horizon: the {} driver did not load; the system GPU driver plays",
+            "Ember Launcher: the {} driver did not load; the system GPU driver plays",
             driver.label(),
         ));
         return notes;
@@ -322,7 +322,7 @@ fn load_custom_driver() -> Vec<(log::Level, String)> {
     let get = unsafe { dlsym(handle, c"vkGetInstanceProcAddr".as_ptr()) };
     if get.is_null() {
         warn(format!(
-            "Horizon: the {} driver gave no Vulkan; the system GPU driver plays",
+            "Ember Launcher: the {} driver gave no Vulkan; the system GPU driver plays",
             driver.label(),
         ));
         return notes;
@@ -333,7 +333,7 @@ fn load_custom_driver() -> Vec<(log::Level, String)> {
     notes.push((
         log::Level::Info,
         format!(
-            "Horizon: custom GPU driver {} from {}",
+            "Ember Launcher: custom GPU driver {} from {}",
             driver.label(),
             driver.dir().display()
         ),
@@ -441,7 +441,7 @@ fn open_link(url: &str) -> bool {
     .unwrap_or(false)
 }
 
-/// Whether the player has allowed the Starling folder in shared storage (now: they may have just
+/// Whether the player has allowed the Ember Launcher folder in shared storage (now: they may have just
 /// come back from the setting).
 pub fn file_access_allowed() -> bool {
     with_activity(|env, activity| {
@@ -451,7 +451,7 @@ pub fn file_access_allowed() -> bool {
     .unwrap_or(false)
 }
 
-/// Whether Horizon Android is on the phone: the setup offers to bring its worlds and packs over.
+/// Whether Ember Launcher is on the phone: the setup offers to bring its worlds and packs over.
 pub fn horizon_android_installed() -> bool {
     with_activity(|env, activity| {
         env.call_method(activity, "horizonAndroidInstalled", "()Z", &[])?
@@ -460,7 +460,7 @@ pub fn horizon_android_installed() -> bool {
     .unwrap_or(false)
 }
 
-/// The system's folder picker on Horizon Android's folder: the worlds and packs picked arrive in
+/// The system's folder picker on Ember Launcher's folder: the worlds and packs picked arrive in
 /// the import inbox (StarlingActivity, HorizonImport.java). False when it could not open.
 pub fn import_horizon_android() -> bool {
     with_activity(|env, activity| {
@@ -528,7 +528,7 @@ pub fn hide_keyboard() {
 pub fn restart_app() {
     restart_app_saying(&horizon_client::lang::get_or(
         "starling.restart.again",
-        "Starting Starling again…",
+        "Starting Ember Launcher again…",
     ));
 }
 
@@ -575,11 +575,11 @@ fn keep_restart_look() {
     .map(|c| format!("{:08x}", argb(c)))
     .join(" ");
     if let Err(e) = std::fs::write(logging::private_home().join("restart-look"), look) {
-        log::warn!("Starling: the restart screen's colours were not kept: {e}");
+        log::warn!("Ember Launcher: the restart screen's colours were not kept: {e}");
     }
 }
 
-/// Whether this process runs the game, not Horizon Android's launcher (ha_launcher).
+/// Whether this process runs the game, not Ember Launcher's launcher (ha_launcher).
 static IN_GAME: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// This APK's version (versionName), and whether it is a release, which only can install the
@@ -691,16 +691,20 @@ fn game_folder(private: &Path, notes: &mut Vec<String>) -> PathBuf {
     let Some(shared) = SHARED_FOLDER.get() else {
         return private.to_path_buf();
     };
-    let earlier = shared.with_file_name("Horizon");
-    if !shared.exists() && earlier.join("options.txt").exists() {
-        match std::fs::rename(&earlier, shared) {
+    let earlier = shared.with_file_name("Starling");
+    let even_earlier = shared.with_file_name("Horizon");
+    let source = [&earlier, &even_earlier]
+        .into_iter()
+        .find(|dir| dir.join("options.txt").exists() && !shared.exists());
+    if let Some(earlier) = source {
+        match std::fs::rename(earlier, shared) {
             Ok(()) => notes.push(format!(
-                "Horizon: renamed {} to {}",
+                "Ember Launcher: renamed {} to {}",
                 earlier.display(),
                 shared.display()
             )),
             Err(e) => notes.push(format!(
-                "Horizon: could not rename {} to {}: {e}",
+                "Ember Launcher: could not rename {} to {}: {e}",
                 earlier.display(),
                 shared.display()
             )),
@@ -708,20 +712,20 @@ fn game_folder(private: &Path, notes: &mut Vec<String>) -> PathBuf {
     }
     let probe = shared.join(".horizon-probe");
     if let Err(e) = std::fs::create_dir_all(shared).and_then(|()| std::fs::write(&probe, b"")) {
-        notes.push(format!("Horizon: cannot use {}: {e}", shared.display()));
+        notes.push(format!("Ember Launcher: cannot use {}: {e}", shared.display()));
         return private.to_path_buf();
     }
     let _ = std::fs::remove_file(&probe);
     if !shared.join("options.txt").exists() && private.join("options.txt").exists() {
         match move_player_files(private, shared) {
             Ok(n) => notes.push(format!(
-                "Horizon: moved {n} files and folders to {} (the old copies are in {})",
+                "Ember Launcher: moved {n} files and folders to {} (the old copies are in {})",
                 shared.display(),
                 private.join("moved-to-shared").display()
             )),
             Err(e) => {
                 notes.push(format!(
-                    "Horizon: could not move the game folder to {}: {e}; staying in {}",
+                    "Ember Launcher: could not move the game folder to {}: {e}; staying in {}",
                     shared.display(),
                     private.display()
                 ));
@@ -1550,7 +1554,7 @@ pub fn main(
     let _ = std::fs::create_dir_all(&private);
     let mut notes = Vec::new();
     let folder = game_folder(&private, &mut notes);
-    // Horizon Android's launcher, or the game in the instance it chose: one of them a process.
+    // Ember Launcher's launcher, or the game in the instance it chose: one of them a process.
     let chosen = crate::ha_launcher::start(&private, &folder);
     let home = match &chosen {
         crate::ha_launcher::Start::Game(instance) => instance.clone(),
@@ -1575,7 +1579,7 @@ pub fn main(
         for (name, value) in &env {
             std::env::set_var(name, value);
         }
-        // Starling is not Horizon: no live count ping to Horizon's telemetry server (and no
+        // Ember Launcher is not Horizon: no live count ping to Ember Launcher's telemetry server (and no
         // other sending) unless the test arguments ask; a phone has no Discord to show to.
         for (name, value) in [
             ("HORIZON_TELEMETRY_URL", "off"),
@@ -1589,7 +1593,7 @@ pub fn main(
     if let Err(e) = std::env::set_current_dir(&home) {
         logcat(
             log::Level::Error,
-            &format!("Horizon: cannot enter {}: {e}", home.display()),
+            &format!("Ember Launcher: cannot enter {}: {e}", home.display()),
         );
     }
     logging::set_console(logcat);
@@ -1617,7 +1621,7 @@ pub fn main(
         // The launcher's log is its own, so the game's last one stays for the diagnostics.
         logging::init(&private.join("launcher"), "Launcher");
         log::info!(
-            "Starling's launcher: game folder {}, private files {}",
+            "Ember Launcher's launcher: game folder {}, private files {}",
             folder.display(),
             private.display()
         );
@@ -1645,7 +1649,7 @@ pub fn main(
             }
         }
         log::info!(
-            "Horizon: Android, game folder {}, private files {}, arguments {args:?}, environment {env:?}",
+            "Ember Launcher: Android, game folder {}, private files {}, arguments {args:?}, environment {env:?}",
             home.display(),
             private.display()
         );
@@ -1660,7 +1664,7 @@ pub fn main(
     });
     // The engine's seal, the mods' instrumentation and platform socket, before anything registers.
     if let Err(error) = platform() {
-        panic!("Horizon: {error}");
+        panic!("Ember Launcher: {error}");
     }
     crate::preparer::remove_wasm_std();
     start(crate::entry::prepare());

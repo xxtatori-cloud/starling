@@ -309,7 +309,7 @@ impl Identity {
     /// Which package files the `runtime` and `api` slices hold.
     pub(super) fn slices(&self) -> Result<&Slices, String> {
         self.slices.as_ref().ok_or_else(|| {
-            tr("This prebuilt game has no slices. Update Horizon and rebuild the mods against this game.")
+            tr("This prebuilt game has no slices. Update Ember Launcher and rebuild the mods against this game.")
                 .to_string()
         })
     }

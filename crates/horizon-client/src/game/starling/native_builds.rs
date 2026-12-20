@@ -2,7 +2,7 @@
 //! Android: native mods (docs/starling-native-mods.md). A native mod is compiled into the game, so
 //! playing with one is playing another build of this version's game library, made by GitHub
 //! (native-mods.yml) and published as assets of the native-builds release, the organisation's
-//! repository's and Starling's own both asked (starling_releases). This card lists the
+//! repository's and Ember Launcher's own both asked (starling_releases). This card lists the
 //! builds for this version, downloads one (its SHA-256 checked against the build's JSON), and
 //! chooses it for the next start: StarlingActivity loads it in place of the APK's library
 //! (NativeMods.java). It also stops using one, asks GitHub for another set (an issue the player
@@ -60,7 +60,7 @@ const LIBRARY: &str = "libhorizon_android.so";
 /// Beside it: the install of the APK it was made under, the only one that loads it
 /// (NativeMods.stamp, which StarlingActivity puts in [`APK_STAMP`]).
 const APK: &str = "apk";
-const APK_STAMP: &str = "STARLING_APK";
+const APK_STAMP: &str = "EMBER_APK";
 /// Rows of builds the card shows.
 const SHOWN: usize = 4;
 /// Options > Mods' row that opens the card, after the native mods' own rows: a native mod's page
@@ -126,7 +126,7 @@ enum Act {
     Retry,
     Close,
     Compile,
-    /// The same on GitHub's machines, through Starling's service: slower, with limits of its own.
+    /// The same on GitHub's machines, through Ember Launcher's service: slower, with limits of its own.
     CompileOnGithub,
     /// Under a build: from the water to the rock and back.
     Switch,
@@ -138,13 +138,13 @@ fn dir() -> PathBuf {
     horizon_client::logging::private_home().join("native")
 }
 
-/// The build server the player chose in place of Starling's, if any.
+/// The build server the player chose in place of Ember Launcher's, if any.
 fn custom_server() -> Option<String> {
     let text = std::fs::read_to_string(dir().join(CUSTOM_SERVER)).ok()?;
     releases::build_server_address(&text)
 }
 
-/// Where Starling's own build service is: what the project publishes now, or the last it published
+/// Where Ember Launcher's own build service is: what the project publishes now, or the last it published
 /// when that can't be read.
 fn published_server(version: &str) -> String {
     let file = dir().join(PUBLISHED_SERVER);
@@ -199,7 +199,7 @@ fn chosen() -> Option<String> {
 
 /// The build this game runs, when it is one (StarlingActivity names it).
 fn running() -> Option<String> {
-    let path = PathBuf::from(std::env::var_os("STARLING_GAME_LIBRARY")?);
+    let path = PathBuf::from(std::env::var_os("EMBER_GAME_LIBRARY")?);
     Some(path.parent()?.file_name()?.to_string_lossy().into_owned())
 }
 
@@ -305,7 +305,7 @@ impl OnPhone {
     }
 }
 
-/// A file of `horizon-native-mods/` a native mod may be: Starling's `.hnmod` (Open with) or the
+/// A file of `horizon-native-mods/` a native mod may be: Ember Launcher's `.hnmod` (Open with) or the
 /// `.hmod` Horizon's catalog installs a native mod as, in either format (`native::Any`), which
 /// tells the rest apart.
 fn native_file(path: &std::path::Path) -> bool {
@@ -368,7 +368,7 @@ fn get(url: &str, version: &str) -> Result<ureq::Response, String> {
         .timeout_read(Duration::from_secs(30))
         .build()
         .get(url)
-        .set("User-Agent", &format!("Starling/{version}"))
+        .set("User-Agent", &format!("Ember Launcher/{version}"))
         .call()
         .map_err(|e| e.to_string())
 }
@@ -417,7 +417,7 @@ fn download(build: &Build, version: &str, shared: &Mutex<Shared>) -> Result<Stri
         ));
     }
     if about["version"].as_str() != Some(version) {
-        return Err(format!("That build is not for Starling {version}."));
+        return Err(format!("That build is not for Ember Launcher {version}."));
     }
     let want = about["sha256"].as_str().unwrap_or_default().to_owned();
     if want.len() != 64 {
@@ -745,17 +745,17 @@ fn compile_from_store(
     };
     let Some(own) = own_build() else {
         return Ok(FromStore::NotHere(
-            "This Starling doesn't say its build, so the mod store can't serve it.".into(),
+            "This Ember Launcher doesn't say its build, so the mod store can't serve it.".into(),
         ));
     };
     let StoreWanted { mods: wanted, old } = store_wanted()?;
-    // Starling's old bundles alone go to the whole-game Compile, as before. Beside mods the store
+    // Ember Launcher's old bundles alone go to the whole-game Compile, as before. Beside mods the store
     // plays they are left out of this game: one sent the whole set there, which builds no Preview
     // and no game made of libraries, and the store's mods failed with it (2026-11-20).
     if wanted.is_empty() && !old.is_empty() {
         return Ok(FromStore::NotHere(format!(
-            "{} {} Starling's old native mod format, which no longer compiles: install the \
-             Horizon version from the catalog.",
+            "{} {} Ember Launcher's old native mod format, which no longer compiles: install the \
+             Ember Launcher version from the catalog.",
             old.join(", "),
             if old.len() == 1 { "is in" } else { "are in" }
         )));
@@ -765,7 +765,7 @@ fn compile_from_store(
     }
     if !old.is_empty() {
         log::warn!(
-            "Horizon: left out of this game, as Starling's old bundles only the whole-game \
+            "Horizon: left out of this game, as Ember Launcher's old bundles only the whole-game \
              Compile builds: {}",
             old.join(", ")
         );
@@ -814,14 +814,14 @@ fn compile_from_store(
         store::Plan::Fails { id, error } if error.contains(WHOLE_GAME) => {
             log::warn!("Horizon: {id} needs the whole-game Compile: {error}");
             return Ok(FromStore::NotHere(format!(
-                "{id} can't be compiled on this Starling yet (it needs the whole-game Compile). \
+                "{id} can't be compiled on this Ember Launcher yet (it needs the whole-game Compile). \
                  Turn it off on the Mods page to compile the others."
             )));
         }
         store::Plan::Fails { id, error } => return Err(format!("{id}: {error}")),
         store::Plan::NoBuild => {
             return Ok(FromStore::NotHere(format!(
-                "The mod store has no libraries for this Starling ({}, {abi}) yet. Try again in \
+                "The mod store has no libraries for this Ember Launcher ({}, {abi}) yet. Try again in \
                  a while.",
                 &own[..own.len().min(10)]
             )));
@@ -1363,7 +1363,7 @@ fn compile(version: &str, github: bool, shared: &Mutex<Shared>) -> Result<String
     };
     let for_development = std::env::var("HORIZON_BUILD_SERVER").ok();
     let custom = for_development.is_none().then(custom_server).flatten();
-    // Starling's own service builds in Starling's own repository, also before its answer says so.
+    // Ember Launcher's own service builds in Ember Launcher's own repository, also before its answer says so.
     let own_service = for_development.is_none() && custom.is_none();
     let server = for_development
         .or_else(|| custom.clone())
@@ -1851,7 +1851,7 @@ impl Game<'_> {
                     "Native mods".to_owned(),
                     format!(
                         "{playing}{found} Native mods run with the game's full access. To add \
-                         one, open its .hnmod with Starling and press Compile on its row."
+                         one, open its .hnmod with Ember Launcher and press Compile on its row."
                     ),
                 )
             }
@@ -1866,7 +1866,7 @@ impl Game<'_> {
             Stage::Chosen(name) => {
                 acts.push(("Restart now".into(), Act::Restart));
                 danger = came_from(name).map(|host| {
-                    format!("This build came from {host}, not from Starling's server.")
+                    format!("This build came from {host}, not from Ember Launcher's server.")
                 });
                 (
                     if name.starts_with(COMPILED) || name == NATIVE_LIBS {
@@ -1874,7 +1874,7 @@ impl Game<'_> {
                     } else {
                         format!("{} is ready", label(name))
                     },
-                    "It plays from the next start. If it closes before it shows, Starling starts \
+                    "It plays from the next start. If it closes before it shows, Ember Launcher starts \
                      without it the time after."
                         .into(),
                 )
@@ -1905,7 +1905,7 @@ impl Game<'_> {
                 acts.push(("Build server...".into(), Act::Server));
                 danger = custom_host.map(|host| {
                     format!(
-                        "{host} is not Starling's server. The game it sends back runs with full \
+                        "{host} is not Ember Launcher's server. The game it sends back runs with full \
                          access, including your worlds and your signed-in account. We take no \
                          responsibility for it."
                     )
@@ -1917,14 +1917,14 @@ impl Game<'_> {
                     ""
                 };
                 let server = custom_host.map_or_else(
-                    || "Starling's build server".to_owned(),
+                    || "Ember Launcher's build server".to_owned(),
                     |host| format!("the build server at {host}"),
                 );
-                // Compile v2 (`compile`): with Starling's own service and an APK that plays a
+                // Compile v2 (`compile`): with Ember Launcher's own service and an APK that plays a
                 // library per mod, each comes from the mod store, built once for this game.
                 let how = if custom_host.is_none() && loads_store_builds() {
                     format!(
-                        "Starling downloads a library of each native mod turned on, made for \
+                        "Ember Launcher downloads a library of each native mod turned on, made for \
                          this game, from its mod store; {server} compiles the ones the store \
                          doesn't have yet, in a few minutes. Then the game restarts with them."
                     )
@@ -1939,7 +1939,7 @@ impl Game<'_> {
                     format!(
                         "A native mod runs with the game's full access: it can do anything the \
                          game can on this phone, so only compile mods you trust. {how} If it \
-                         closes before it shows, Starling starts without it the time \
+                         closes before it shows, Ember Launcher starts without it the time \
                          after.{on_github}"
                     ),
                 )

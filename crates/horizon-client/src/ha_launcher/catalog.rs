@@ -30,7 +30,7 @@ pub fn native_unsupported(project: &Project) -> bool {
 /// Asked once: the list asks for every row of every frame.
 fn native_mods_load() -> bool {
     static LOADS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *LOADS.get_or_init(|| match std::env::var("STARLING_STORE_LOADER").as_deref() {
+    *LOADS.get_or_init(|| match std::env::var("EMBER_STORE_LOADER").as_deref() {
         Ok("1") => true,
         Ok("0") => false,
         _ => std::fs::read_to_string("/proc/self/maps")
@@ -325,7 +325,7 @@ impl Config {
         }
     }
     /// The rendering mode chosen in the launcher, as the instance's graphics API: OpenGL ES, or
-    /// Starling's own choice (Vulkan, and OpenGL ES after a driver that died starting).
+    /// Ember Launcher's own choice (Vulkan, and OpenGL ES after a driver that died starting).
     pub fn apply_renderer_to_game(&self, home: &Path) {
         use crate::ha_launcher::client::graphics::GraphicsApi;
         let game = self.game_home(home);
@@ -907,7 +907,7 @@ impl Catalog {
                 } else if name.ends_with(".jar") {
                     "Java Mod (.jar)"
                 } else if name.ends_with(".hshader") {
-                    "Horizon Shader (.hshader)"
+                    "Ember Launcher Shader (.hshader)"
                 } else if kind == crate::ha_launcher::client::content_files::Kind::Shaders {
                     "Shader Pack (.zip)"
                 } else {
@@ -1005,7 +1005,7 @@ impl Catalog {
                 let mod_id = package_mod_id(&entry.path(), &name);
                 let size_bytes = entry.metadata().map(|m| m.len()).unwrap_or(0);
                 let format = if name.ends_with(".hnmod") {
-                    "Horizon Native Mod (.hnmod)"
+                    "Ember Launcher Native Mod (.hnmod)"
                 } else {
                     "Horizon Native Mod (.hmod)"
                 };
@@ -1021,7 +1021,7 @@ impl Catalog {
                 });
             }
         }
-        // Include enabled built-in Horizon mods (ANDROID_BUNDLED) in Installed > Mods.
+        // Include enabled built-in Ember Launcher mods (ANDROID_BUNDLED) in Installed > Mods.
         for &(b_id, b_title, b_desc) in &crate::ha_launcher::client::mod_list::ANDROID_BUNDLED {
             if on.enabled.contains(b_id) && !on.disabled.contains(b_id) {
                 let b_file = format!("builtin:{b_id}");
@@ -1033,7 +1033,7 @@ impl Catalog {
                         enabled: true,
                         size_bytes: 0,
                         badge: "MOD",
-                        subtitle: format!("Built-in Horizon Mod  •  {b_desc}  •  {b_id}"),
+                        subtitle: format!("Built-in Ember Launcher Mod  •  {b_desc}  •  {b_id}"),
                         mod_id: b_id.to_owned(),
                     });
                 }
@@ -1470,7 +1470,7 @@ impl Catalog {
         self.start_search();
     }
     fn fetch_icons(&mut self, home: &Path) {
-        // Collect both direct icon URLs and Horizon/bundled items that need a Modrinth name search
+        // Collect both direct icon URLs and Ember Launcher/bundled items that need a Modrinth name search
         // for their PFP and description.
         let mut tasks: Vec<(String, String, Option<String>, Kind)> = Vec::new();
         if self.page == Page::Mods
@@ -1605,7 +1605,7 @@ impl Catalog {
                 }
             }
 
-            // For Horizon list items (or bundled mods), search Modrinth by the project's name
+            // For Ember Launcher list items (or bundled mods), search Modrinth by the project's name
             // to enrich with Modrinth's full description, PFP icon, and gallery screenshots!
             if project.source == browser::SourceId::Horizon
                 || gallery.is_empty()
@@ -1742,7 +1742,7 @@ impl Catalog {
             && items.is_empty()
             && self.config.shader_source == crate::ha_launcher::shader_catalog::Origin::Horizon
         {
-            "No Horizon shader packs match this search. Try another query or import a .hshader."
+            "No Ember Launcher shader packs match this search. Try another query or import a .hshader."
                 .into()
         } else if self.page == Page::Mods
             && self.config.mod_source == crate::ha_launcher::shader_catalog::Origin::Modrinth
@@ -1834,7 +1834,7 @@ impl Catalog {
                 .read_to_end(&mut bytes)
                 .map_err(|e| e.to_string())?;
             if bytes.len() > 32 * 1024 * 1024 {
-                return Err("Horizon mod exceeds 32 MiB".into());
+                return Err("Ember Launcher mod exceeds 32 MiB".into());
             }
             *progress.lock().unwrap_or_else(|e| e.into_inner()) = 0.85;
             let dir = game.join("horizon-mods");
@@ -1898,7 +1898,7 @@ impl Catalog {
         let status = match (project.kind, project.source) {
             (Kind::Shader, browser::SourceId::Modrinth) => "Downloading shader pack ZIP...",
             (Kind::Mod, browser::SourceId::Modrinth) => "Downloading and porting Modrinth mod...",
-            (Kind::Mod, _) => "Downloading Horizon mod package...",
+            (Kind::Mod, _) => "Downloading Ember Launcher mod package...",
             _ => "Checking compatibility and downloading...",
         };
         self.job(status, move || {

@@ -1,4 +1,4 @@
-//! Horizon's launcher's account API (launcher/src/account.rs), as Horizon Android's launcher calls
+//! Ember Launcher's launcher's account API (launcher/src/account.rs), as Ember Launcher's launcher calls
 //! it, over Starling's accounts (`crate::accounts`, crate starling-account): the same profiles the
 //! game's own account screen shows, their secrets sealed by the Android Keystore, the sign-in kept
 //! in the foreground while the player is in the browser. The game renews the session itself when it
@@ -15,12 +15,12 @@ pub struct DeviceCode {
     pub verification_uri: String,
 }
 
-/// The Microsoft app Starling signs in with.
+/// The Microsoft app Ember Launcher signs in with.
 pub fn client_id() -> Option<String> {
     starling_account::client_id()
 }
 
-/// Starling's app is its own, approved for these scopes: no app of the player's to check.
+/// Ember Launcher's app is its own, approved for these scopes: no app of the player's to check.
 pub fn legacy_client(_client_id: &str) -> bool {
     true
 }
@@ -30,7 +30,7 @@ pub fn store() -> Arc<dyn SecretStore> {
     crate::accounts::store()
 }
 
-/// The saved accounts (`accounts.json` in the private folder), as Horizon's launcher lists them.
+/// The saved accounts (`accounts.json` in the private folder), as Ember Launcher's launcher lists them.
 pub struct Accounts {
     pub accounts: Vec<Account>,
     pub selected: Option<String>,
@@ -50,7 +50,7 @@ impl Accounts {
         let key = self.selected.as_ref()?;
         self.accounts.iter().find(|a| &a.key() == key)
     }
-    /// A changed selection goes through Starling's, which plays as it (and leaves an offline
+    /// A changed selection goes through Ember Launcher's, which plays as it (and leaves an offline
     /// profile when none is chosen).
     pub fn save(&self) -> Result<(), String> {
         if self.selected != self.saved.selected {
@@ -80,7 +80,7 @@ impl Accounts {
     }
 }
 
-/// Where a sign-in is, in the states Horizon's launcher shows.
+/// Where a sign-in is, in the states Ember Launcher's launcher shows.
 #[derive(Clone)]
 pub enum SignInState {
     Starting,
@@ -88,7 +88,7 @@ pub enum SignInState {
     Done(Result<Account, String>),
 }
 
-/// Starling's sign-in in progress (`crate::accounts::sign_in`): one at a time, for the game and
+/// Ember Launcher's sign-in in progress (`crate::accounts::sign_in`): one at a time, for the game and
 /// the launcher alike.
 pub struct SignIn;
 
@@ -134,7 +134,7 @@ pub mod session {
     }
 }
 
-/// Starling's game renews and keeps its session itself (`accounts::resume`): no file to hand it.
+/// Ember Launcher's game renews and keeps its session itself (`accounts::resume`): no file to hand it.
 pub fn write_session_file(
     _dir: &Path,
     _account: &Account,
@@ -143,7 +143,7 @@ pub fn write_session_file(
     Ok(PathBuf::new())
 }
 
-/// A request to the account's services, as Horizon's launcher makes them.
+/// A request to the account's services, as Ember Launcher's launcher makes them.
 pub fn request_to(method: &str, url: &str) -> ureq::Request {
     crate::ha_launcher::proxy::agent(
         ureq::AgentBuilder::new()

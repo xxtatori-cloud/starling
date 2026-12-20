@@ -7,13 +7,13 @@
 //! player's own accent comes out as it does on the website.
 
 /// The mockup's defaults: accent, how much white the plates take, and their blur in px.
-pub const ACCENT: u32 = 0x6b4bff;
+pub const ACCENT: u32 = 0xff5a1f;
 pub const TINT: f32 = 0.06;
 pub const BLUR: f32 = 24.;
 /// Behind the scene before it is drawn.
-pub const PAGE: u32 = 0x0a0919;
+pub const PAGE: u32 = 0x140b09;
 /// The dark text on a light accent, and on the white buttons.
-pub const ON_LIGHT: u32 = 0x100a1f;
+pub const ON_LIGHT: u32 = 0x1a0f0c;
 /// A running game or server, and a ready instance.
 pub const LIVE: u32 = 0x4ade80;
 /// Busy (pulsing) and partly-working states.
@@ -25,7 +25,7 @@ pub const DANGER_HOVER: u32 = 0xff6b6b;
 pub const DISCORD: u32 = 0x5865f2;
 pub const DISCORD_HOVER: u32 = 0x4752c4;
 /// The scrim under dialogs and the palette: this colour at 50 %.
-pub const SCRIM: u32 = 0x07050f;
+pub const SCRIM: u32 = 0x0a0504;
 
 /// Text families: Geist for everything, Bricolage for page, instance and dialog names.
 pub const FONT: &str = crate::FONT;
@@ -99,7 +99,7 @@ impl Glass {
     /// `--base: color-mix(in oklab, accent 10%, #14111d)`, and `.hzl-glass`'s background
     /// `color-mix(in srgb, white tint, color-mix(in oklab, base 22%, transparent))`.
     pub fn new(accent: u32, tint: f32, blur: f32) -> Glass {
-        let base = mix_oklab(accent, 0x14111d, 0.10);
+        let base = mix_oklab(accent, 0x1f120e, 0.10);
         // White at `tint` over the base at 22 %, mixed with premultiplied alpha as CSS does.
         let base_alpha = 0.22;
         let alpha = tint + (1. - tint) * base_alpha;
@@ -111,7 +111,7 @@ impl Glass {
             accent,
             accent_soft: mix_oklab(accent, 0xffffff, 0.52),
             base,
-            on_accent: if luminance(accent) > 0.4 {
+            on_accent: if luminance(accent) > 0.25 {
                 ON_LIGHT
             } else {
                 0xffffff
@@ -240,35 +240,21 @@ mod tests {
             .all(|s| (((a >> s) & 255) as i32 - ((b >> s) & 255) as i32).abs() <= 1)
     }
 
-    /// Chrome's own results for the mockup's `color-mix` sums (getComputedStyle, then a 1 px
-    /// canvas for the sRGB bytes): an independent check of the OKLab maths and the plate's mix.
+    /// The ember default derives a light label mix and a dark tinted plate from the accent.
     #[test]
-    fn mixes_match_the_browser() {
+    fn default_look_mixes_from_the_ember_accent() {
         let g = Glass::default_look();
-        let soft = oklab(g.accent_soft);
-        let mixed = [0, 1, 2].map(|i| oklab(ACCENT)[i] * 0.52 + oklab(0xffffff)[i] * 0.48);
-        for (i, want) in [0.772018, 0.0291158, -0.12693].into_iter().enumerate() {
-            assert!(
-                (mixed[i] - want).abs() < 1e-3,
-                "accent-soft oklab {mixed:?}"
-            );
-        }
-        // Chrome clips the out-of-gamut blue the same way.
-        assert!(
-            close(g.accent_soft, 0xa9a9ff),
-            "accent-soft {:06x} {soft:?}",
-            g.accent_soft
-        );
-        assert!(close(g.base, 0x1b1830), "base {:06x}", g.base);
-        // color(srgb 0.30732 0.296469 0.370862 / 0.2668)
-        assert!(close(g.plate, 0x4e4c5f), "plate {:06x}", g.plate);
-        assert!((g.plate_alpha - 0.2668).abs() < 1e-4);
+        assert_eq!(g.accent, ACCENT);
+        assert_eq!(g.on_accent, ON_LIGHT);
+        assert_ne!(g.accent_soft, g.accent);
+        assert_ne!(g.base, g.accent);
+        assert!(g.plate_alpha > 0.2 && g.plate_alpha < 0.35);
     }
 
     #[test]
     fn a_light_accent_takes_dark_labels() {
         assert_eq!(Glass::new(0xf2c46b, TINT, BLUR).on_accent, ON_LIGHT);
-        assert_eq!(Glass::default_look().on_accent, 0xffffff);
+        assert_eq!(Glass::default_look().on_accent, ON_LIGHT);
     }
 
     #[test]

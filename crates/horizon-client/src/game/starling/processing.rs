@@ -1,4 +1,4 @@
-//! Create's machines that hold items, where this game simulates the world (Starling; ported from
+//! Create's machines that hold items, where this game simulates the world (Ember Launcher; ported from
 //! Create 6.0.10, MIT, licenses/create-MIT.txt): the depot (DepotBehaviour,
 //! SharedDepotBlockMethods), the millstone (MillstoneBlockEntity, MillstoneBlock) and the
 //! mechanical press (PressingBehaviour, MechanicalPressBlockEntity, BeltPressingCallbacks) on a

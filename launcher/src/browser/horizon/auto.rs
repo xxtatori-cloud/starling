@@ -1,4 +1,4 @@
-//! Automatic updates of what the browser installed from Horizon's registry (Settings: "Update
+//! Automatic updates of what the browser installed from Ember Launcher's registry (Settings: "Update
 //! registry mods automatically", on by default): at the launcher's start and before Play, each
 //! installed registry project moves to its newest version for this game ([`Index::installable`]),
 //! checked as an install is. What it never touches:

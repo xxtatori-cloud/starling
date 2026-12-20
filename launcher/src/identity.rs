@@ -5,26 +5,26 @@ macro_rules! identity {
     )*};
 }
 identity! {
-    VERSION_PREFIX: "horizon-launcher " => "horizon-fork-launcher ",
-    DESKTOP_ENTRY: "horizon-launcher.desktop" => "io.github.arismoko.horizonfork.launcher.desktop",
-    WINDOW_TITLE: "Horizon" => "Horizon Fork Launcher (arismoko)",
-    QUIT_LABEL: "Quit Horizon Launcher" => "Quit Horizon Fork Launcher (arismoko)",
-    DISPLAY_NAME: "Horizon Launcher" => "Horizon Fork Launcher (arismoko)",
-    EXECUTABLE: "horizon-launcher" => "horizon-fork-launcher",
-    WINDOWS_EXECUTABLE: "horizon-launcher.exe" => "horizon-fork-launcher.exe",
-    WINDOWS_EXECUTABLE_PREFIX: "horizon-launcher.exe." => "horizon-fork-launcher.exe.",
-    APP_ID: "horizon-launcher" => "io.github.arismoko.horizonfork.launcher",
-    KEYCHAIN_SERVICE: "dev.playhorizon.launcher" => "io.github.arismoko.horizonfork.launcher",
-    LOCATION_FOLDER: "horizon-launcher-location" => "horizon-fork-arismoko-location",
-    LAUNCHER_FOLDER: "horizon-launcher" => "horizon-fork-arismoko/launcher",
-    GAME_FOLDER: "horizon" => "horizon-fork-arismoko/game",
-    PUBLISHER: "Horizon" => "arismoko",
-    UNINSTALL_KEY: "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\HorizonLauncher" => "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ArismokoHorizonForkLauncher",
-    INSTALL_KEY: "Software\\Horizon\\Launcher" => "Software\\ArismokoHorizonFork\\Launcher",
-    REGISTRY_PARENT: "Software\\Horizon" => "Software\\ArismokoHorizonFork",
-    UNINSTALL_PREFIX: "horizon-launcher-uninstall-" => "horizon-fork-launcher-uninstall-",
-    SETUP_PREFIX: "horizon-launcher-setup" => "horizon-fork-launcher-setup",
-    PROCESS_FILTER: "IMAGENAME eq horizon-launcher.exe" => "IMAGENAME eq horizon-fork-launcher.exe",
+    VERSION_PREFIX: "ember-launcher " => "ember-launcher ",
+    DESKTOP_ENTRY: "ember-launcher.desktop" => "com.ember.launcher.desktop",
+    WINDOW_TITLE: "Ember Launcher" => "Ember Launcher",
+    QUIT_LABEL: "Quit Ember Launcher" => "Quit Ember Launcher",
+    DISPLAY_NAME: "Ember Launcher" => "Ember Launcher",
+    EXECUTABLE: "ember-launcher" => "ember-launcher",
+    WINDOWS_EXECUTABLE: "ember-launcher.exe" => "ember-launcher.exe",
+    WINDOWS_EXECUTABLE_PREFIX: "ember-launcher.exe." => "ember-launcher.exe.",
+    APP_ID: "com.ember.launcher" => "com.ember.launcher",
+    KEYCHAIN_SERVICE: "com.ember.launcher" => "com.ember.launcher",
+    LOCATION_FOLDER: "ember-launcher-location" => "ember-launcher-location",
+    LAUNCHER_FOLDER: "ember-launcher" => "ember-launcher",
+    GAME_FOLDER: "ember" => "ember",
+    PUBLISHER: "Ember Launcher" => "Ember Launcher",
+    UNINSTALL_KEY: "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\EmberLauncher" => "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\EmberLauncher",
+    INSTALL_KEY: "Software\\Ember\\Launcher" => "Software\\Ember\\Launcher",
+    REGISTRY_PARENT: "Software\\Ember" => "Software\\Ember",
+    UNINSTALL_PREFIX: "ember-launcher-uninstall-" => "ember-launcher-uninstall-",
+    SETUP_PREFIX: "ember-launcher-setup" => "ember-launcher-setup",
+    PROCESS_FILTER: "IMAGENAME eq ember-launcher.exe" => "IMAGENAME eq ember-launcher.exe",
 }
 
 /// Product home used by the Windows installer's About link.
@@ -62,16 +62,12 @@ mod tests {
         assert!(owns_launcher_data_dir(
             &profile.join(LAUNCHER_FOLDER.to_ascii_uppercase())
         ));
-        let other = if cfg!(horizon_fork_launcher) {
-            "horizon-launcher"
-        } else {
-            "horizon-fork-arismoko/launcher"
-        };
+        let other = "horizon-launcher";
         for unowned in [
             other,
             "launcher",
             "unrelated/launcher",
-            "not-horizon-fork-arismoko/launcher",
+            "not-horizon-launcher",
         ] {
             assert!(!owns_launcher_data_dir(&profile.join(unowned)), "{unowned}");
         }

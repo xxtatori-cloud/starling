@@ -1,5 +1,5 @@
-// Adapted from Horizon Android at fa548eb7abe91c194d3780e4580b9746323cd606 (MIT).
-// Copyright (c) 2026 Ludovic Marie and the Horizon contributors.
+// Adapted from Ember Launcher at fa548eb7abe91c194d3780e4580b9746323cd606 (MIT).
+// Copyright (c) 2026 Ludovic Marie and the Ember Launcher contributors.
 // See THIRD_PARTY_NOTICES.md and LICENSE.
 //! Android menu gestures and auxiliary keys, independent of gameplay fingers.
 use crate::{
@@ -206,7 +206,7 @@ pub enum InGameMenuAction {
     ForceKill,
     /// Open the game's log folder in the system file manager.
     OpenLogs,
-    /// Back to Horizon Android's launcher (`ha_launcher`), a world saved first.
+    /// Back to Ember Launcher's launcher (`ha_launcher`), a world saved first.
     OpenLauncher,
     /// The naming field of a preset dialog was tapped: show the system keyboard.
     EditPresetField(bool),
@@ -1767,7 +1767,7 @@ impl TouchUi {
         (next_open, next_tab)
     }
 
-    /// Handles touch events for the draggable Floating Menu Button and the redesigned Horizon Control Hub.
+    /// Handles touch events for the draggable Floating Menu Button and the redesigned Ember Launcher Control Hub.
     pub fn floating_menu_touch(
         &mut self,
         b: &mut HudBatch,
@@ -2329,7 +2329,7 @@ impl TouchUi {
             return Some(InGameMenuAction::Close);
         }
 
-        // 3. Main Horizon Control Hub Dialog
+        // 3. Main Ember Launcher Control Hub Dialog
         if phase == TouchPhase::Started {
             if hub_launcher_button(dx, dy, dw).is_some_and(inside) {
                 self.floating_menu = false;
@@ -2750,7 +2750,7 @@ impl TouchUi {
     }
 
     /// Draws the Floating Menu Button (MCPE stone-slate `H` button vs GoyControl `=` bubble) and
-    /// the redesigned Horizon Control Hub with smooth motion, generous spacing, scrollable content pane,
+    /// the redesigned Ember Launcher Control Hub with smooth motion, generous spacing, scrollable content pane,
     /// and authoritative Virtual Mouse & gameplay settings.
     pub fn draw_floating_menu(
         &self,
@@ -2913,7 +2913,7 @@ impl TouchUi {
             dx + 52.0,
             dy + 8.0,
             text_c,
-            "Starling Control Hub",
+            "Ember Launcher Control Hub",
         );
         // The line under the title gives way to the Launcher button on a narrow hub.
         if hub_launcher_button(dx, dy, dw).is_none_or(|r| r[0] >= dx + HUB_LINE_END) {
@@ -2943,7 +2943,7 @@ impl TouchUi {
             ui.centered_fit(Face::SemiBold, 9.5, badge_r, accent_hi, mode_badge_txt);
         }
 
-        // Starling: the way back to Horizon Android's launcher, from any screen, in the header
+        // Starling: the way back to Ember Launcher's launcher, from any screen, in the header
         // beside the controls' badge.
         if let Some(r) = hub_launcher_button(dx, dy, dw) {
             ui.rounded(r[0], r[1], r[2], r[3], 9.0, card_bg);
@@ -3274,7 +3274,7 @@ impl TouchUi {
                     &mut ui,
                     body_y + 448.0,
                     "Pause in the Background",
-                    "Pause the game and its sound when Starling leaves the screen",
+                    "Pause the game and its sound when Ember Launcher leaves the screen",
                     Some(self.pause_in_background),
                     None,
                 );

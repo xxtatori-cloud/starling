@@ -136,7 +136,7 @@ fn existing_worlds_stay_where_they_are_and_every_folder_becomes_an_instance() {
     let all = list_in(&home, &data);
     let ids: Vec<&str> = all.iter().map(|i| i.id.as_str()).collect();
     assert_eq!(ids, [DEFAULT, "pack:cozy", "port:small-pack"]);
-    assert_eq!(all[0].name, "Horizon");
+    assert_eq!(all[0].name, "Ember Launcher");
     assert_eq!(all[0].home, home);
     assert_eq!(all[1].home, home.join("horizon-packs/cozy/home"));
     assert_eq!(all[2].name, "Small Pack");
@@ -338,7 +338,7 @@ fn play_time_reads_as_minutes_then_hours() {
 
 /// A Java instance: an empty folder of its own (the real game keeps its own options), its
 /// version in instances.json, kept by a copy, and refused by Play until the launcher starts
-/// the real game; Horizon instances' entries stay as they were.
+/// the real game; Ember Launcher instances' entries stay as they were.
 #[test]
 fn a_java_instance_plays_one_minecraft_version_in_its_own_folder() {
     let root = scratch("java");
@@ -350,7 +350,7 @@ fn a_java_instance_plays_one_minecraft_version_in_its_own_folder() {
     assert_eq!(java.java.as_ref().unwrap().minecraft, "1.21.4");
     let copy = create_in(&home, &data, "Second", Some(&java), None).unwrap();
     assert_eq!(copy.java, java.java);
-    let horizon = create_in(&home, &data, "Horizon two", None, None).unwrap();
+    let horizon = create_in(&home, &data, "Ember Launcher two", None, None).unwrap();
     assert_eq!(horizon.java, None);
     let store = fs::read_to_string(data.join(FILE)).unwrap();
     assert_eq!(
@@ -462,9 +462,9 @@ fn a_picture_is_kept_small_and_goes_to_the_trash() {
     fs::remove_dir_all(&root).unwrap();
 }
 
-/// Edit switches what an instance plays (Horizon, Vanilla, a loader, another Minecraft version):
+/// Edit switches what an instance plays (Ember Launcher, Vanilla, a loader, another Minecraft version):
 /// its folder, with its worlds, mods and options, stays byte for byte as it was, a Java
-/// instance's settings come back after a turn as Horizon, and what can't keep working is named
+/// instance's settings come back after a turn as Ember Launcher, and what can't keep working is named
 /// first. The game's home plays what it was made with.
 #[test]
 fn switching_what_an_instance_plays_keeps_its_worlds_mods_and_settings() {
@@ -510,14 +510,14 @@ fn switching_what_an_instance_plays_keeps_its_worlds_mods_and_settings() {
         }),
     };
 
-    // Horizon to Fabric: both kinds of Horizon mod stop loading; its world changes version.
+    // Ember Launcher to Fabric: both kinds of Ember Launcher mod stop loading; its world changes version.
     let now = find_in(&list_in(&home, &data), &made.id).unwrap();
     assert_eq!(
         unkept(&now, &fabric("1.21.1"), "26.3"),
         [
             Unkept::Mods {
                 count: 2,
-                made_for: "Horizon".into()
+                made_for: "Ember Launcher".into()
             },
             Unkept::Worlds {
                 count: 1,
@@ -556,7 +556,7 @@ fn switching_what_an_instance_plays_keeps_its_worlds_mods_and_settings() {
         }
     );
 
-    // A turn as Horizon, then Vanilla: the Java settings come back, nothing on disk moved.
+    // A turn as Ember Launcher, then Vanilla: the Java settings come back, nothing on disk moved.
     switch::switch_in(&home, &data, &made.id, Plays::Horizon).unwrap();
     let horizon = find_in(&list_in(&home, &data), &made.id).unwrap();
     assert_eq!(horizon.java, None);

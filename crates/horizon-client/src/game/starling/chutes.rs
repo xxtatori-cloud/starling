@@ -1,4 +1,4 @@
-//! Create's chute where this game simulates the world (Starling; ported from Create 6.0.10, MIT,
+//! Create's chute where this game simulates the world (Ember Launcher; ported from Create 6.0.10, MIT,
 //! licenses/create-MIT.txt): ChuteBlockEntity and ChuteBlock without fans' air in them. An item
 //! falls through a chute a fifth of a block a tick; an empty one takes up to 16 of an item from
 //! the inventory above (not from a chute: that one passes its own down) and the items landing on

@@ -1,6 +1,6 @@
-//! Content mods' machines' block entities (Starling; `KineticTable::keeps_entity`): what a depot,
+//! Content mods' machines' block entities (Ember Launcher; `KineticTable::keeps_entity`): what a depot,
 //! a basin or a millstone holds and how far its work is, kept as the block entity tag the chunk
-//! saves for blocks Horizon does not model (spill.rs), its id the block's, as Create's block
+//! saves for blocks Ember Launcher does not model (spill.rs), its id the block's, as Create's block
 //! entities keep theirs. A change goes to the players near as vanilla's block entity updates do
 //! (`mark_block_entity_updated`), and the window reads the same tag to draw it (kinetics.rs).
 //! Breaking the block drops what it holds.

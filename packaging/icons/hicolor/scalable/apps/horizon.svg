@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-  <title>Horizon</title>
-  <clipPath id="tile"><rect width="16" height="16" rx="3.5"/></clipPath>
-  <g clip-path="url(#tile)">
-    <rect width="16" height="16" fill="#16181f"/>
-    <g fill="#ecedf3"><rect x="4" y="3" width="2" height="4"/><rect x="10" y="3" width="2" height="4"/></g>
-    <g fill="#ecedf3" opacity=".36"><rect x="4" y="8" width="2" height="4"/><rect x="10" y="8" width="2" height="4"/></g>
-    <rect y="7" width="16" height="1" fill="#9a86ff"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#2e3036"/>
+  <rect x="52" y="52" width="408" height="408" rx="76" fill="#26272c" stroke="#55585f" stroke-width="8"/>
+  <circle cx="256" cy="290" r="118" fill="#ff5a1f"/>
+  <path d="M256 96 L330 236 L256 330 L182 236 Z" fill="#ff7a2f"/>
+  <path d="M256 108 L316 230 L256 300 L196 230 Z" fill="#f0261c"/>
+  <path d="M256 214 C300 268 304 320 256 356 C208 320 212 268 256 214 Z" fill="#ffe94a"/>
+  <rect x="150" y="150" width="14" height="66" rx="7" fill="#ffb347"/>
+  <rect x="124" y="176" width="66" height="14" rx="7" fill="#ffb347"/>
+  <rect x="348" y="128" width="14" height="66" rx="7" fill="#ffb347"/>
+  <rect x="322" y="154" width="66" height="14" rx="7" fill="#ffb347"/>
 </svg>

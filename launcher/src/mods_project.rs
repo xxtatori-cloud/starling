@@ -427,7 +427,7 @@ impl Launcher {
         wrap
     }
 
-    /// The filter bar: sort always (Horizon's registry has its own bar); loader, version,
+    /// The filter bar: sort always (Ember Launcher's registry has its own bar); loader, version,
     /// environment and categories when shown, only categories and tags for the registry. While
     /// the panel is closed, what is picked stays in view as chips that each remove theirs.
     pub(super) fn mods_filters(&mut self, cx: &mut Context<Self>) -> Div {

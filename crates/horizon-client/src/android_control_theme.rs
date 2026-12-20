@@ -1,10 +1,10 @@
-// Adapted from Horizon Android at fa548eb7abe91c194d3780e4580b9746323cd606 (MIT).
-// Copyright (c) 2026 Ludovic Marie and the Horizon contributors.
+// Adapted from Ember Launcher at fa548eb7abe91c194d3780e4580b9746323cd606 (MIT).
+// Copyright (c) 2026 Ludovic Marie and the Ember Launcher contributors.
 // See THIRD_PARTY_NOTICES.md and LICENSE.
 //! The design system's widgets drawn in the game (`crates/horizon-theme`:
 //! palette, type scale, radii, control sizes, motion and the bundled fonts;
 //! `docs/design-system.md`). Every menu is vanilla's (`ui`); what is left
-//! here draws Horizon's own overlays that vanilla has no screen for: the
+//! here draws Ember Launcher's own overlays that vanilla has no screen for: the
 //! on-screen keyboard a controller types with (`osk`), plus the
 //! `horizon.txt` preferences.
 //!
@@ -237,10 +237,15 @@ fn seg_dist(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
 fn icon_hit(icon: Icon, u: f32, v: f32) -> bool {
     match icon {
         Icon::HorizonLogo => {
-            let left_bar = seg_dist(u, v, 0.22, 0.16, 0.22, 0.84) <= 0.095;
-            let right_bar = seg_dist(u, v, 0.78, 0.16, 0.78, 0.84) <= 0.095;
-            let bridge = seg_dist(u, v, 0.22, 0.56, 0.78, 0.42) <= 0.088;
-            left_bar || right_bar || bridge
+            // Ember flame mark: a teardrop core with two side tongues.
+            let bulb = ((u - 0.50).powi(2) + (v - 0.66).powi(2)).sqrt() <= 0.27;
+            let t = ((v - 0.08) / 0.62).clamp(0.0, 1.0);
+            let cone = v >= 0.08 && v <= 0.76 && (u - 0.50).abs() <= 0.28 * t.powf(0.85);
+            let left_t = ((v - 0.30) / 0.36).clamp(0.0, 1.0);
+            let left = v >= 0.30 && v <= 0.70 && (u - 0.27).abs() <= 0.13 * left_t.powf(0.9);
+            let right_t = ((v - 0.34) / 0.34).clamp(0.0, 1.0);
+            let right = v >= 0.34 && v <= 0.72 && (u - 0.73).abs() <= 0.13 * right_t.powf(0.9);
+            bulb || cone || left || right
         }
         Icon::ChevronDown => {
             seg_dist(u, v, 0.24, 0.38, 0.50, 0.64) <= 0.075
@@ -1068,7 +1073,7 @@ impl<'a> Ui<'a> {
         }
     }
 
-    /// Draw the stylized two-tone Horizon `H` mark at `(x, y)` in `size x size` dp.
+    /// Draw the stylized two-tone Ember Launcher `H` mark at `(x, y)` in `size x size` dp.
     pub fn horizon_logo(&mut self, x: f32, y: f32, size: f32) {
         let theme = active_theme();
         let primary = theme.accent;
@@ -1727,9 +1732,9 @@ impl<'a> Ui<'a> {
         }
     }
 
-    // ---- the launcher's components & animated Horizon intro ----
+    // ---- the launcher's components & animated Ember Launcher intro ----
 
-    /// Draws the procedural crisp vector Horizon `H` mark centered at `(cx, cy)` in `size x size` dp:
+    /// Draws the procedural crisp vector Ember Launcher `H` mark centered at `(cx, cy)` in `size x size` dp:
     /// left pillar sliding up, right pillar sliding down, and tilted horizon bridge sweeping across
     /// with a subtle accent glow ring.
     pub fn draw_animated_horizon_mark(
@@ -1784,64 +1789,26 @@ impl<'a> Ui<'a> {
             color::with_alpha(theme.border_strong, 0.85 * a),
         );
 
-        let t_left = motion::ease_out_quint((elapsed / 0.42).clamp(0.0, 1.0));
-        let t_right = motion::ease_out_quint(((elapsed - 0.08).max(0.0) / 0.42).clamp(0.0, 1.0));
-        let t_bridge = motion::spring_spatial(((elapsed - 0.16).max(0.0) / 0.48).clamp(0.0, 1.0));
-
-        let bar_w = (size * 0.135).max(3.0);
-        let bar_h = (size * 0.56).max(10.0);
-        let bar_r = bar_w * 0.5;
-        let offset_x = size * 0.185;
-
-        // Left pillar sliding up into place
-        let left_slide = (1.0 - t_left) * (size * 0.24);
-        self.rounded(
-            cx - offset_x - bar_w * 0.5,
-            cy - bar_h * 0.5 + left_slide,
-            bar_w,
-            bar_h,
-            bar_r,
-            color::with_alpha(theme.text_primary, t_left * a),
-        );
-
-        // Right pillar sliding down into place
-        let right_slide = -(1.0 - t_right) * (size * 0.24);
-        self.rounded(
-            cx + offset_x - bar_w * 0.5,
-            cy - bar_h * 0.5 + right_slide,
-            bar_w,
-            bar_h,
-            bar_r,
-            color::with_alpha(theme.accent, t_right * a),
-        );
-
-        // Tilted horizon bridge sweeping across from left pillar to right pillar
-        if t_bridge > 0.02 {
-            let x0 = cx - offset_x;
-            let y0 = cy + size * 0.065;
-            let x1 = cx + offset_x;
-            let y1 = cy - size * 0.065;
-            let steps = 15usize;
-            let active_steps = ((steps as f32 * t_bridge).ceil() as usize).clamp(1, steps);
-            let dot_d = (bar_w * 0.92).max(2.5);
-            for i in 0..active_steps {
-                let f = i as f32 / (steps.saturating_sub(1).max(1) as f32);
-                let px = x0 + (x1 - x0) * f;
-                let py = y0 + (y1 - y0) * f;
-                self.rounded(
-                    px - dot_d * 0.5,
-                    py - dot_d * 0.5,
-                    dot_d,
-                    dot_d,
-                    dot_d * 0.5,
-                    color::with_alpha(theme.accent, t_bridge * a),
-                );
-            }
+        let grow = motion::ease_out_quint((elapsed / 0.46).clamp(0.0, 1.0));
+        let core_t = motion::ease_out_quint(((elapsed - 0.12).max(0.0) / 0.40).clamp(0.0, 1.0));
+        let rise = (1.0 - grow) * size * 0.18;
+        let body_w = size * 0.46;
+        let body_h = size * 0.52;
+        self.rounded(cx - body_w * 0.5, cy - size * 0.06 + rise, body_w, body_h, body_w * 0.5,
+            color::with_alpha(theme.accent, grow * a));
+        let tongue_w = size * 0.24;
+        self.rounded(cx - tongue_w * 0.5, cy - size * 0.30 + rise, tongue_w, size * 0.42, tongue_w * 0.5,
+            color::with_alpha(theme.accent, grow * a));
+        if core_t > 0.02 {
+            let core_w = size * 0.22;
+            let core_h = size * 0.28;
+            self.rounded(cx - core_w * 0.5, cy - size * 0.02 + rise * 0.5, core_w, core_h, core_w * 0.5,
+                color::with_alpha(color::hex(0xFFE08A, 255), core_t * a));
         }
     }
 
-    /// Renders a clean, modern, minimal animated Horizon intro screen centered on the
-    /// procedural Horizon `H` logo with real initialization progress and smooth cross-dissolve.
+    /// Renders a clean, modern, minimal animated Ember Launcher intro screen centered on the
+    /// procedural Ember Launcher `H` logo with real initialization progress and smooth cross-dissolve.
     pub fn draw_horizon_intro(&mut self, elapsed: f32, loading_progress: f32, status_text: &str) {
         let real_prog = loading_progress.clamp(0.0, 1.0);
         let dissolve = if real_prog >= 0.999 && elapsed > 1.15 {
@@ -1878,7 +1845,7 @@ impl<'a> Ui<'a> {
                 cx,
                 title_y,
                 color::with_alpha(theme.text_primary, title_t),
-                "STARLING",
+                "EMBER",
             );
             let sub_y = title_y + 32.0;
             self.text_centered(
@@ -2001,7 +1968,7 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
         accent,
     );
 
-    ui.text_centered(Face::SemiBold, size, cx, top, BOOT_TEXT, "Starling");
+    ui.text_centered(Face::SemiBold, size, cx, top, BOOT_TEXT, "Ember Launcher");
     let sub_y = top + size * 1.45 + small * 0.6;
     ui.text_centered(
         Face::Mono,
@@ -2099,7 +2066,8 @@ fn wrapping_lines(ui: &Ui, face: Face, size: f32, text: &str, max_w: f32) -> Vec
 #[serde(rename_all = "kebab-case")]
 pub enum ThemePreset {
     #[default]
-    ObsidianViolet,
+    #[serde(alias = "obsidian-violet")]
+    Ember,
     CyberCyan,
     EmeraldForest,
     CrimsonEmber,
@@ -2111,7 +2079,7 @@ pub enum ThemePreset {
 
 impl ThemePreset {
     pub const ALL: [Self; 8] = [
-        Self::ObsidianViolet,
+        Self::Ember,
         Self::CyberCyan,
         Self::EmeraldForest,
         Self::CrimsonEmber,
@@ -2123,7 +2091,7 @@ impl ThemePreset {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::ObsidianViolet => "Obsidian Violet",
+            Self::Ember => "Ember",
             Self::CyberCyan => "Cyber Cyan",
             Self::EmeraldForest => "Emerald Forest",
             Self::CrimsonEmber => "Crimson Ember",
@@ -2136,7 +2104,7 @@ impl ThemePreset {
 
     pub fn subtitle(self) -> &'static str {
         match self {
-            Self::ObsidianViolet => "Signature Horizon dark violet",
+            Self::Ember => "Ember charcoal with fiery orange",
             Self::CyberCyan => "Deep slate with electric cyan",
             Self::EmeraldForest => "Woodland moss with emerald mint",
             Self::CrimsonEmber => "Obsidian ruby with warm coral",
@@ -2150,8 +2118,8 @@ impl ThemePreset {
     /// Returns `(bg_rgb, surface_rgb, accent_rgb, grad_start_rgb, grad_mid_rgb, grad_end_rgb, is_light)`
     pub fn palette_rgb(self) -> (u32, u32, u32, u32, u32, u32, bool) {
         match self {
-            Self::ObsidianViolet | Self::Custom => (
-                0x13111C, 0x1D192B, 0x9A7BFF, 0x161129, 0x1E1638, 0x0E0C16, false,
+            Self::Ember | Self::Custom => (
+                0x1A0F0C, 0x241410, 0xFF5A1F, 0x2A130B, 0x3A1608, 0x120907, false,
             ),
             Self::CyberCyan => (
                 0x0C131F, 0x152033, 0x38BDF8, 0x0D1B2E, 0x102942, 0x09101B, false,
@@ -2160,7 +2128,7 @@ impl ThemePreset {
                 0x0D1714, 0x152620, 0x34D399, 0x0F231C, 0x163329, 0x0A120F, false,
             ),
             Self::CrimsonEmber => (
-                0x191013, 0x26181D, 0xF87171, 0x261219, 0x361922, 0x120B0E, false,
+                0x1F0C0C, 0x2E1514, 0xD92D0F, 0x33110C, 0x44160D, 0x150807, false,
             ),
             Self::SolarGold => (
                 0x18140D, 0x251F15, 0xFBBF24, 0x241C0F, 0x332714, 0x120F0A, false,
@@ -2248,27 +2216,27 @@ impl GradientDirection {
 
 /// Curated palette swatches for quick one-tap selection in Launcher Settings -> Theme.
 pub const THEME_ACCENT_SWATCHES: [(u32, &str, &str); 8] = [
-    (0x9A7BFF, "#9A7BFF", "Violet"),
+    (0xFF5A1F, "#FF5A1F", "Ember"),
     (0x38BDF8, "#38BDF8", "Cyan"),
     (0x34D399, "#34D399", "Emerald"),
-    (0xF87171, "#F87171", "Crimson"),
-    (0xFBBF24, "#FBBF24", "Amber"),
+    (0xD92D0F, "#D92D0F", "Crimson"),
+    (0xFFB347, "#FFB347", "Amber"),
     (0xF472B6, "#F472B6", "Sakura"),
     (0x60A5FA, "#60A5FA", "Cobalt"),
-    (0xA78BFA, "#A78BFA", "Iris"),
+    (0xFF8A3D, "#FF8A3D", "Flare"),
 ];
 
 pub const THEME_BG_SWATCHES_DARK: [(u32, &str, &str); 6] = [
-    (0x13111C, "#13111C", "Obsidian"),
+    (0x1A0F0C, "#1A0F0C", "Ember Charcoal"),
     (0x0C131F, "#0C131F", "Abyss Blue"),
     (0x0D1714, "#0D1714", "Deep Pine"),
-    (0x191013, "#191013", "Dark Ruby"),
+    (0x1F0C0C, "#1F0C0C", "Dark Ruby"),
     (0x141418, "#141418", "Carbon"),
     (0x0A0A0E, "#0A0A0E", "OLED Pitch"),
 ];
 
 pub const THEME_BG_SWATCHES_LIGHT: [(u32, &str, &str); 6] = [
-    (0xF3F1FA, "#F3F1FA", "Frost Lavender"),
+    (0xFFF8F2, "#FFF8F2", "Warm Ember Cream"),
     (0xEEF4FA, "#EEF4FA", "Ice Sky"),
     (0xEFF7F3, "#EFF7F3", "Mint Cream"),
     (0xFAF1F2, "#FAF1F2", "Rose Quartz"),
@@ -2296,16 +2264,16 @@ pub struct LauncherThemeConfig {
 impl Default for LauncherThemeConfig {
     fn default() -> Self {
         Self {
-            preset: ThemePreset::ObsidianViolet,
+            preset: ThemePreset::Ember,
             appearance: ThemeAppearance::Dark,
-            background_mode: BackgroundMode::Solid,
-            custom_bg_hex: "#13111C".into(),
-            custom_surface_hex: "#1D192B".into(),
-            custom_accent_hex: "#9A7BFF".into(),
+            background_mode: BackgroundMode::Gradient,
+            custom_bg_hex: "#1A0F0C".into(),
+            custom_surface_hex: "#241410".into(),
+            custom_accent_hex: "#FF5A1F".into(),
             gradient_direction: GradientDirection::DiagonalDown,
-            gradient_start_hex: "#1A1333".into(),
-            gradient_mid_hex: "#131A2E".into(),
-            gradient_end_hex: "#0D0B14".into(),
+            gradient_start_hex: "#2A130B".into(),
+            gradient_mid_hex: "#3A1608".into(),
+            gradient_end_hex: "#120907".into(),
             gradient_mid_pos: 0.50,
             use_three_stops: true,
         }
@@ -2415,22 +2383,22 @@ impl LauncherThemeConfig {
         }
         self.gradient_mid_pos = self.gradient_mid_pos.clamp(0.15, 0.85);
         if parse_hex_color(&self.custom_bg_hex).is_none() {
-            self.custom_bg_hex = "#13111C".into();
+            self.custom_bg_hex = "#1A0F0C".into();
         }
         if parse_hex_color(&self.custom_surface_hex).is_none() {
-            self.custom_surface_hex = "#1D192B".into();
+            self.custom_surface_hex = "#241410".into();
         }
         if parse_hex_color(&self.custom_accent_hex).is_none() {
-            self.custom_accent_hex = "#9A7BFF".into();
+            self.custom_accent_hex = "#FF5A1F".into();
         }
         if parse_hex_color(&self.gradient_start_hex).is_none() {
-            self.gradient_start_hex = "#1A1333".into();
+            self.gradient_start_hex = "#2A130B".into();
         }
         if parse_hex_color(&self.gradient_mid_hex).is_none() {
-            self.gradient_mid_hex = "#131A2E".into();
+            self.gradient_mid_hex = "#3A1608".into();
         }
         if parse_hex_color(&self.gradient_end_hex).is_none() {
-            self.gradient_end_hex = "#0D0B14".into();
+            self.gradient_end_hex = "#120907".into();
         }
     }
 
@@ -2464,22 +2432,22 @@ impl LauncherThemeConfig {
         let mut bg_rgb = if self.preset == ThemePreset::Custom {
             parse_hex_color(&self.custom_bg_hex).unwrap_or(def_bg)
         } else if is_light && self.preset != ThemePreset::DaylightFrost {
-            blend_rgb(0xF4F2FA, def_acc, 0.06)
+            blend_rgb(0xFFF6EE, def_acc, 0.06)
         } else {
             parse_hex_color(&self.custom_bg_hex).unwrap_or(def_bg)
         };
 
         // Ensure background matches light/dark appearance mode if user toggled appearance
         if is_light && rgb_luminance(bg_rgb) < 0.45 {
-            bg_rgb = blend_rgb(0xF3F1FA, def_acc, 0.06);
+            bg_rgb = blend_rgb(0xFFF8F2, def_acc, 0.06);
         } else if !is_light && rgb_luminance(bg_rgb) > 0.65 {
-            bg_rgb = 0x13111C;
+            bg_rgb = 0x1A0F0C;
         }
 
         let mut accent_rgb = parse_hex_color(&self.custom_accent_hex).unwrap_or(def_acc);
         // Protect accent legibility against background
         if is_light && rgb_luminance(accent_rgb) > 0.72 {
-            accent_rgb = blend_rgb(accent_rgb, 0x1E1638, 0.45);
+            accent_rgb = blend_rgb(accent_rgb, 0x4A1A0A, 0.45);
         } else if !is_light && rgb_luminance(accent_rgb) < 0.15 {
             accent_rgb = blend_rgb(accent_rgb, 0xFFFFFF, 0.45);
         }
@@ -2501,17 +2469,17 @@ impl LauncherThemeConfig {
         let (gs_adj, gm_adj, ge_adj) = if is_light {
             (
                 if rgb_luminance(gs_rgb) < 0.45 {
-                    blend_rgb(0xEDE8FA, accent_rgb, 0.14)
+                    blend_rgb(0xFCE3D2, accent_rgb, 0.14)
                 } else {
                     gs_rgb
                 },
                 if rgb_luminance(gm_rgb) < 0.45 {
-                    blend_rgb(0xF6F4FC, accent_rgb, 0.06)
+                    blend_rgb(0xFFEFE4, accent_rgb, 0.06)
                 } else {
                     gm_rgb
                 },
                 if rgb_luminance(ge_rgb) < 0.45 {
-                    blend_rgb(0xE3DCF7, accent_rgb, 0.18)
+                    blend_rgb(0xF6D6C0, accent_rgb, 0.18)
                 } else {
                     ge_rgb
                 },
@@ -2523,7 +2491,7 @@ impl LauncherThemeConfig {
         let sidebar_rgb = if is_light {
             blend_rgb(bg_rgb, accent_rgb, 0.07)
         } else {
-            blend_rgb(bg_rgb, 0x07060C, 0.35)
+            blend_rgb(bg_rgb, 0x070403, 0.35)
         };
         let header_rgb = if is_light {
             blend_rgb(bg_rgb, 0xFFFFFF, 0.50)
@@ -2546,22 +2514,22 @@ impl LauncherThemeConfig {
             blend_rgb(surf_rgb, accent_rgb, 0.24)
         };
         let border_rgb = if is_light {
-            blend_rgb(bg_rgb, 0x1D192B, 0.16)
+            blend_rgb(bg_rgb, 0x3A1E14, 0.16)
         } else {
             blend_rgb(surf_rgb, 0xFFFFFF, 0.11)
         };
         let border_strong_rgb = if is_light {
-            blend_rgb(bg_rgb, 0x1D192B, 0.34)
+            blend_rgb(bg_rgb, 0x3A1E14, 0.34)
         } else {
             blend_rgb(surf_rgb, 0xFFFFFF, 0.28)
         };
         let on_accent_rgb = if rgb_luminance(accent_rgb) > 0.48 {
-            0x140E26
+            0x1A0F0C
         } else {
             0xFFFFFF
         };
-        let text_primary_rgb = if is_light { 0x1A1626 } else { 0xF5F2FC };
-        let text_muted_rgb = if is_light { 0x5E5675 } else { 0xA39BBF };
+        let text_primary_rgb = if is_light { 0x2A1510 } else { 0xFFF4EC };
+        let text_muted_rgb = if is_light { 0x7A5243 } else { 0xC7A695 };
 
         // Solid fallback even if gradient mode is active
         let solid_fallback_rgb = if self.background_mode == BackgroundMode::Gradient {
@@ -2780,7 +2748,7 @@ mod tests {
         );
         assert!(((min + max) / 2.0 - batch.width / 2.0).abs() < 1.0);
 
-        let long = "[12:34:56] [Render thread/INFO]: Horizon: resources loaded in 1.0s; 1240 block states, 1500 items, 62 biomes; 8 worker threads".to_owned();
+        let long = "[12:34:56] [Render thread/INFO]: Ember Launcher: resources loaded in 1.0s; 1240 block states, 1500 items, 62 biomes; 8 worker threads".to_owned();
         let mut batch = HudBatch::new(
             [1280, 720],
             crate::hud::GuiScale {

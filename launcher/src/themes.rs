@@ -10,7 +10,7 @@ use horizon_theme::night::{Night, SkyArt};
 use horizon_theme::{contrast, Blocks};
 use std::path::{Path, PathBuf};
 
-/// An accent: a hue in degrees, or none for Horizon's violet, whose tokens are the palette's own
+/// An accent: a hue in degrees, or none for Ember Launcher's violet, whose tokens are the palette's own
 /// and stay untouched; and for a colour typed as hex, that colour (the glass look wears it as
 /// is, the light look takes its hue).
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -135,10 +135,10 @@ pub const NORD: Theme = Theme {
     palette: Some((&NORD_DARK, &NORD_LIGHT)),
 };
 
-/// The launcher themes past Horizon's own sky.
+/// The launcher themes past Ember Launcher's own sky.
 pub const THEMES: [Theme; 2] = [FIRST_LIGHT, NORD];
 
-/// The theme named `id` (`Settings::theme`); None for Horizon's own sky or a name this launcher
+/// The theme named `id` (`Settings::theme`); None for Ember Launcher's own sky or a name this launcher
 /// doesn't know.
 pub fn theme(id: Option<&str>) -> Option<&'static Theme> {
     THEMES.iter().find(|t| Some(t.id) == id)
@@ -146,11 +146,11 @@ pub fn theme(id: Option<&str>) -> Option<&'static Theme> {
 
 /// The glass look's colour for each of [`Accent::ALL`]: the mockup's swatches.
 pub const SWATCHES: [u32; 7] = [
-    0x6b4bff, 0x2563eb, 0x0f766e, 0x15803d, 0xc2410c, 0xdc2626, 0xbe185d,
+    0xff5a1f, 0x2563eb, 0x0f766e, 0x15803d, 0xd92d0f, 0xffb347, 0xbe185d,
 ];
 
 /// [`Accent::ALL`]'s names, in its order.
-const NAMES: [&str; 7] = ["violet", "blue", "teal", "green", "amber", "red", "pink"];
+const NAMES: [&str; 7] = ["ember", "blue", "teal", "green", "red", "amber", "pink"];
 
 impl Accent {
     pub const VIOLET: Accent = Accent {
@@ -244,7 +244,7 @@ impl Accent {
             .position(|a| *a == self)
             .map(|i| NAMES[i].to_owned());
         named.unwrap_or_else(|| match self.hue {
-            None => "violet".to_owned(),
+            None => "ember".to_owned(),
             Some(hue) => format!("{hue}"),
         })
     }
@@ -259,7 +259,7 @@ impl Accent {
                 .map(Self::from_rgb);
         }
         let name = if name == "purple" || name == "default" {
-            "violet"
+            "ember"
         } else {
             &name
         };

@@ -1,4 +1,4 @@
-//! Create's encased fan, where this game simulates the world (Starling; ported from Create
+//! Create's encased fan, where this game simulates the world (Ember Launcher; ported from Create
 //! 6.0.10, MIT, licenses/create-MIT.txt): EncasedFanBlockEntity's air current (AirCurrent) pushes
 //! the items along it, and what the current passes through processes them (AllFanProcessingTypes,
 //! FanProcessing): water washes them by Create's splashing recipes, lava blasts them by vanilla's

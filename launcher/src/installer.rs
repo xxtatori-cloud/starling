@@ -451,9 +451,9 @@ pub fn uninstall(remove_data: bool, progress: impl Fn(Step, f32)) -> Result<Vec<
     let dir = registered()
         .ok_or_else(|| {
             crate::i18n::tr(if cfg!(horizon_fork_launcher) {
-                "Horizon Fork Launcher (arismoko) is not installed for this account."
+                "Ember Launcher Fork Launcher (arismoko) is not installed for this account."
             } else {
-                "Horizon Launcher is not installed for this account."
+                "Ember Launcher is not installed for this account."
             })
             .to_string()
         })?
@@ -491,7 +491,7 @@ pub fn uninstall(remove_data: bool, progress: impl Fn(Step, f32)) -> Result<Vec<
             Err(e) => left.push(format!(r"HKCU\{key}: {e}")),
         }
     }
-    // `Software\Horizon` goes only when nothing else (the game) keeps anything in it.
+    // `Software\Ember Launcher` goes only when nothing else (the game) keeps anything in it.
     if let Ok(parent) = hkcu.open_subkey_with_flags(crate::identity::REGISTRY_PARENT, KEY_READ) {
         let empty = parent
             .query_info()
@@ -629,9 +629,9 @@ mod tests {
         assert_eq!(
             folder_for(Path::new(r"C:\Games")),
             PathBuf::from(if cfg!(horizon_fork_launcher) {
-                r"C:\Games\Horizon Fork Launcher (arismoko)"
+                r"C:\Games\Ember Launcher Fork Launcher (arismoko)"
             } else {
-                r"C:\Games\Horizon Launcher"
+                r"C:\Games\Ember Launcher"
             })
         );
         assert_eq!(
@@ -666,9 +666,9 @@ mod tests {
         assert!(!made_by_launcher(Path::new(r"D:\Documents"), None));
         assert!(!made_by_launcher(Path::new(r"D:\Games\launcher"), None));
 
-        // Data moved to D:\Horizon (`data_location::layout`): its launcher and build folders go,
+        // Data moved to D:\Ember Launcher (`data_location::layout`): its launcher and build folders go,
         // the game folder never.
-        let moved = moved_to(r"D:\Horizon");
+        let moved = moved_to(r"D:\Ember Launcher");
         assert!(made_by_launcher(&moved.launcher, Some(&moved)));
         assert!(builds_are_launchers(
             &moved.build,
@@ -677,7 +677,7 @@ mod tests {
         ));
         assert!(!made_by_launcher(&moved.game, Some(&moved)));
         // A build folder inside the launcher folder goes with it.
-        let inside = Path::new(r"D:\Horizon\launcher\build");
+        let inside = Path::new(r"D:\Ember Launcher\launcher\build");
         assert!(builds_are_launchers(inside, &moved.launcher, Some(&moved)));
 
         // Not what a move lays out (a location file edited by hand): left alone.
@@ -735,7 +735,7 @@ mod tests {
         let exe = dir.join("Horizon Launcher").join("horizon-launcher.exe");
         fs::create_dir_all(exe.parent().unwrap()).unwrap();
         fs::write(&exe, b"x").unwrap();
-        let link = dir.join("Horizon Launcher.lnk");
+        let link = dir.join("Ember Launcher.lnk");
         write_link(&link, &exe).unwrap();
         // The bug this guards: a link whose target the shell read as empty, so a double click did nothing.
         assert_eq!(

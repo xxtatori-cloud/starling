@@ -1,11 +1,11 @@
 // game-module-cfg: target_os = "android"
 //! Android: the offer, over the title screen, to keep the game folder in shared storage (a
-//! Starling folder any file manager opens). Android's "all files" setting does the allowing, in a
+//! Ember Launcher folder any file manager opens). Android's "all files" setting does the allowing, in a
 //! task of its own; once allowed, a restart moves the player's files (android.rs
 //! `game_folder`). Turned down, it comes back from the folder buttons (Open Pack Folder...).
 //!
 //! After it, the offer of Horizon Android's worlds and resource packs (HorizonImport.java), for a
-//! player who set Starling up before the setup made it (game/setup.rs): on a start while Horizon
+//! player who set Ember Launcher up before the setup made it (game/setup.rs): on a start while Ember Launcher
 //! Android is installed, until they answer it (Bring them over, then Done; or Not now).
 use super::Game;
 use super::setup::{HORIZON_LATER, horizon_answered};
@@ -35,14 +35,14 @@ pub(super) enum Stage {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Card {
     Folder(Stage),
-    /// Horizon Android's worlds and packs: true once the player picked its folder.
+    /// Ember Launcher's worlds and packs: true once the player picked its folder.
     Horizon(bool),
 }
 
 #[derive(Default)]
 pub(super) struct FilesOffer {
     stage: Option<Stage>,
-    /// Horizon Android's offer, shown when the folder's is not: true once its folder is picked.
+    /// Ember Launcher's offer, shown when the folder's is not: true once its folder is picked.
     horizon: Option<bool>,
     started: bool,
     /// Made again from a folder button (Open Pack Folder...): it shows over any screen.
@@ -52,12 +52,12 @@ pub(super) struct FilesOffer {
     buttons: Cell<[[f32; 4]; 2]>,
 }
 
-/// The restart that moves the player's files into the Starling folder (android.rs
+/// The restart that moves the player's files into the Ember Launcher folder (android.rs
 /// `game_folder`), saying so meanwhile.
 pub(super) fn restart_moving_files() {
     crate::android::restart_app_saying(&horizon_client::lang::get_or(
         "starling.restart.files",
-        "Moving your files into the Starling folder…",
+        "Moving your files into the Ember Launcher folder…",
     ));
 }
 
@@ -71,7 +71,7 @@ pub(super) fn texts(stage: Stage) -> [&'static str; 4] {
     match stage {
         Stage::Ask => [
             "Keep your files where you can reach them",
-            "Starling can keep your worlds, packs, mods and screenshots in a Starling folder on \
+            "Ember Launcher can keep your worlds, packs, mods and screenshots in a Ember Launcher folder on \
              your phone's storage, which any file manager (and a computer over USB) opens. \
              Android will ask you to allow access to files for that.",
             "Set up",
@@ -79,13 +79,13 @@ pub(super) fn texts(stage: Stage) -> [&'static str; 4] {
         ],
         Stage::Waiting => [
             "Allow access to files",
-            "Turn on the switch for Starling in the screen that opened, then come back here.",
+            "Turn on the switch for Ember Launcher in the screen that opened, then come back here.",
             "Open it again",
             "Not now",
         ],
         Stage::Restart => [
             "All set",
-            "Restart Starling to move your worlds, packs and settings into the Starling folder. \
+            "Restart Ember Launcher to move your worlds, packs and settings into the Ember Launcher folder. \
              It copies them first: nothing is lost.",
             "Restart now",
             "Later",
@@ -97,15 +97,15 @@ fn card_texts(card: Card) -> [&'static str; 4] {
     match card {
         Card::Folder(stage) => texts(stage),
         Card::Horizon(false) => [
-            "Coming from Horizon Android?",
-            "Horizon Android is part of Starling now: bring your worlds and resource packs over. \
-             Close Horizon Android first, then, in the folder that opens, tap Use this folder and \
-             Allow. They are copied: Horizon Android keeps its own.",
+            "Coming from Ember Launcher?",
+            "Ember Launcher is part of Ember Launcher now: bring your worlds and resource packs over. \
+             Close Ember Launcher first, then, in the folder that opens, tap Use this folder and \
+             Allow. They are copied: Ember Launcher keeps its own.",
             "Bring them over",
             "Not now",
         ],
         Card::Horizon(true) => [
-            "Coming from Horizon Android?",
+            "Coming from Ember Launcher?",
             "Your worlds and resource packs are on their way: the note at the top says what each \
              one added. Tap Done when they are in.",
             "Done",
