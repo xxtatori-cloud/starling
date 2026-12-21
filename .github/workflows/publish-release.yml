@@ -1,0 +1,43 @@
+name: Publish release APKs
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Actions run ID with APK artifacts
+        required: true
+      tag:
+        description: Release tag
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RUN_ID: ${{ inputs.run_id }}
+      TAG: ${{ inputs.tag }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Download artifacts
+        run: |
+          set -euo pipefail
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            gh run download "$RUN_ID" -R "$REPO" -n "ember-launcher-apk-$abi" -D "dl-$abi"
+          done
+      - name: Attach APKs to release
+        run: |
+          set -euo pipefail
+          files=()
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            src=$(find "dl-$abi" -name '*.apk' | head -n 1)
+            dst="ember-launcher-$abi.apk"
+            cp "$src" "$dst"
+            files+=("$dst")
+          done
+          gh release upload "$TAG" "${files[@]}" -R "$REPO" --clobber
+          gh release view "$TAG" -R "$REPO" --json assets --jq '.assets[].name'
