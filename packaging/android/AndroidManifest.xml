@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The active network's DNS servers, for servers named by an SRV record. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- The Starling folder in shared storage (Android 11 and up; before, the two below). -->
+    <!-- The Ember folder in shared storage (Android 11 and up; before, the two below). -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
@@ -30,7 +30,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400003" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <!-- Horizon Android, now part of Starling: the setup offers to bring its worlds and packs
+    <!-- Horizon Android, now part of Ember Launcher: the setup offers to bring its worlds and packs
          over when it is installed (HorizonImport), which Android 11 and up only tell an app that
          names it here. -->
     <queries>
@@ -54,7 +54,7 @@
             android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <!-- Packs, worlds, shader packs, mods and prepared resources as .zip, opened with
-                 or shared to Starling. -->
+                 or shared to Ember Launcher. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -64,7 +64,7 @@
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
-            <!-- Starling's own extension (.starling: any of them, told apart by what it holds),
+            <!-- Ember's own extension (.starling: any of them, told apart by what it holds),
                  Horizon's mods (.hmod) and GPU driver packages (.adpkg), by name as Bedrock does
                  .mcpack: a file manager that does not know them offers the apps that do. The extra
                  patterns let the path hold dots before the name. -->
@@ -123,7 +123,7 @@
         </activity>
         <activity android:name="io.github.juanluci.starling.DiagnosticsActivity"
             android:exported="true" android:process=":diagnostics"
-            android:theme="@style/Starling.Game" android:hardwareAccelerated="false" />
+            android:theme="@style/Ember.Game" android:hardwareAccelerated="false" />
         <service
             android:name="io.github.juanluci.starling.WorkService"
             android:exported="false"
