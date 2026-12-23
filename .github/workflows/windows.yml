@@ -1,0 +1,197 @@
+name: windows
+# Builds Ember Launcher for Windows x64: the launcher (ember-launcher.exe, with its setup copy
+# ember-launcher-setup.exe) and the Horizon game build it installs (horizon-windows-x64.zip).
+# Both are published as the `nightly` pre-release, with SHA256SUMS signed for the Nightly's own
+# version, as the launcher checks downloads (crates/horizon-release-sign).
+#
+#   gh workflow run windows.yml --ref starling
+#
+# The signing key is the RELEASE_SIGNING_KEY secret (base64 PKCS#8 Ed25519), whose public key is
+# in crates/horizon-release-sign/fork-release-keys.txt.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+env:
+  # The Azure app for Microsoft sign-in (Starling's public client; HORIZON_MSA_CLIENT_ID is a
+  # repository variable, public). Unset, the launcher can't sign in.
+  HORIZON_MSA_CLIENT_ID: ${{ vars.HORIZON_MSA_CLIENT_ID || 'f2719b6f-5617-4631-b2d7-a21defa191fc' }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      title: ${{ steps.meta.outputs.title }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: starling
+          fetch-depth: 0
+      - id: meta
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse --short=7 HEAD)
+          date=$(date -u +%Y-%m-%d)
+          echo "version=nightly-$date-$sha" >> "$GITHUB_OUTPUT"
+          echo "title=Nightly $date · $sha" >> "$GITHUB_OUTPUT"
+          echo "Building Ember Launcher for Windows: nightly-$date-$sha"
+
+  game:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      # The C runtime linked in, so the game runs without the Visual C++ redistributable.
+      RUSTFLAGS: -C target-feature=+crt-static
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: starling
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-game
+      - name: Build the game
+        run: cargo build --release --locked -p horizon-client --bin horizon-client --bin horizon-ctl -p horizon-prepare --bin horizon-prepare -p horizon-server --bin horizon-server
+      - name: Package
+        run: |
+          set -euo pipefail
+          for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
+            test -f "target/release/$binary.exe" || { echo "::error::target/release/$binary.exe is missing"; exit 1; }
+          done
+          cargo run --locked -p xtask -- package target/release/horizon-client.exe dist/horizon-windows-x64
+          cd dist
+          rm -f horizon-windows-x64.zip
+          7z a -tzip horizon-windows-x64.zip horizon-windows-x64 > /dev/null
+          ls -l horizon-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-windows
+          path: dist/horizon-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 3
+
+  launcher:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: launcher
+        shell: bash
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+      HORIZON_LAUNCHER_VERSION: 0.9.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: starling
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+          shared-key: windows-launcher
+      - name: Build the launcher
+        run: cargo build --release --locked
+      - name: Package
+        run: |
+          set -euo pipefail
+          exe=target/release/ember-launcher.exe
+          test -f "$exe" || { echo "::error::$exe is missing"; exit 1; }
+          rm -rf out && mkdir -p out/windows
+          cp "$exe" out/windows/ember-launcher.exe
+          # The setup is the same binary under its setup name (installer.rs).
+          cp "$exe" out/ember-launcher-setup.exe
+          (cd out/windows && 7z a ../ember-launcher-windows-x64.zip ember-launcher.exe > /dev/null)
+          ls -l out out/windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-windows
+          path: |
+            launcher/out/ember-launcher-setup.exe
+            launcher/out/ember-launcher-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 3
+
+  sign:
+    needs: [prepare, game, launcher]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: starling
+          sparse-checkout: tools/ci/sign_release.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Sign the checksums
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          TAG: nightly
+          ALSO_FOR: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          test -n "$RELEASE_SIGNING_KEY" || { echo "::error::RELEASE_SIGNING_KEY secret is not set"; exit 1; }
+          mkdir -p out
+          mv dist/* out/
+          bash tools/ci/sign_release.sh "$TAG" out/horizon-windows-x64.zip out/ember-launcher-windows-x64.zip out/ember-launcher-setup.exe
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-windows
+          path: out/*
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: [prepare, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the Nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: nightly
+          TITLE: ${{ needs.prepare.outputs.title }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          ls -l dist
+          files=(dist/horizon-windows-x64.zip dist/ember-launcher-setup.exe dist/ember-launcher-windows-x64.zip dist/SHA256SUMS dist/SHA256SUMS.sig dist/SHA256SUMS.v2.sig)
+          notes=$(printf '%s\n' \
+            '**Ember Launcher for Windows x64**' \
+            '' \
+            '- **ember-launcher-setup.exe** — download and run it to install Ember Launcher.' \
+            '- **ember-launcher-windows-x64.zip** — the portable launcher, extract and run `ember-launcher.exe`.' \
+            '- **horizon-windows-x64.zip** — the game build the launcher installs automatically.' \
+            '' \
+            "Build: \`$VERSION\`. Ember Launcher is a free, unofficial fork of Starling (https://github.com/starling-client/starling)." \
+            'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.')
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$notes" --prerelease --latest=false
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target starling --title "$TITLE" --notes "$notes" --prerelease --latest=false "${files[@]}"
+          fi
